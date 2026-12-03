@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
   const pg = await b.newPage({ viewport: { width: +(w||1440), height: +(h||1260) } });
   pg.on('console', m => { if (m.type() === 'error') console.log('[console]', m.text()); });
   pg.on('pageerror', e => console.log('[pageerror]', e.message));
-  await pg.goto('file:///home/user/linkedin-data/transplant/' + path);
+  await pg.goto('file://' + require('path').resolve(__dirname, '..') + '/' + path);
   await pg.waitForTimeout(+(wait||500));
   await pg.screenshot({ path: out });
   await b.close();

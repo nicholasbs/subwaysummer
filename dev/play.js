@@ -1,7 +1,7 @@
 // usage: node dev/play.js <scenario.js> [w] [h]
 const { chromium } = require('playwright');
 const path = require('path');
-const OUT = process.env.SHOTS || '/tmp/claude-0/-home-user-linkedin-data/f21e8883-ddb4-5643-aee2-86f9f412a7dc/scratchpad/';
+const OUT = process.env.SHOTS || (require('os').tmpdir() + '/');
 (async () => {
   const [,, scen, w, h] = process.argv;
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });

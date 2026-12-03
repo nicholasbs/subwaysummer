@@ -1,4 +1,4 @@
-// TRANSPLANT — a New York year. Shared namespace + helpers.
+// SUBWAY SUMMER — a New York year. Shared namespace + helpers.
 window.G = window.G || {};
 (function () {
   'use strict';

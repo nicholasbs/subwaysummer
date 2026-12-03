@@ -133,7 +133,7 @@ svg.submap { width: 100%; height: auto; display: block; background: #f4f1e8; bor
 #title { position: absolute; inset: 0; z-index: 30; background: linear-gradient(#1b2350 0%, #3a3a7a 45%, #e8785a 78%, #f0c43c 100%); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
 #title-art { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; image-rendering: pixelated; object-fit: cover; }
 #title-ui { position: relative; text-align: center; padding: 0 16px calc(var(--sab) + 26px); width: 100%; max-width: 420px; }
-#title-logo { font-size: clamp(38px, 12vw, 58px); font-weight: 700; letter-spacing: 3px; color: var(--cream); text-shadow: 0 4px 0 #1b1726, 0 0 24px rgba(240, 196, 60, 0.5); }
+#title-logo { line-height: 0.95; margin-bottom: 6px; font-size: clamp(38px, 13vw, 62px); font-weight: 700; letter-spacing: 3px; color: var(--cream); text-shadow: 0 4px 0 #1b1726, 3px 0 0 #1b1726, -3px 0 0 #1b1726, 0 -3px 0 #1b1726, 3px 4px 0 #1b1726, -3px 4px 0 #1b1726, 0 0 24px rgba(240, 196, 60, 0.5); }
 #title-sub { color: var(--gold); font-size: 18px; margin-bottom: 18px; text-shadow: 0 2px 0 #1b1726; }
 #title-btns { display: flex; flex-direction: column; gap: 8px; }
 #title-foot { margin-top: 12px; font-size: 11px; color: rgba(244, 241, 232, 0.7); }
