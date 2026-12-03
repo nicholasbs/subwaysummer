@@ -296,7 +296,7 @@
     let label = null;
     if (t && t.ent) label = t.ent.label || 'Talk';
     else if (t && t.obj) { const o = t.obj; if (o.type === 'prop' && !(G.Maps.PROP_TEXT[o.kind])) label = null; else label = typeof G.objLabels[o.type] === 'function' ? G.objLabels[o.type](o) : G.objLabels[o.type] || 'Check'; }
-    if (game.aLabel) label = game.aLabel();
+    if (game.aLabel) { const l2 = game.aLabel(); if (l2) label = l2; }
     if (label !== lastHintKey) { UI.hint(label); lastHintKey = label; }
   }
   async function interact() {

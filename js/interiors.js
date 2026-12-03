@@ -392,7 +392,7 @@
       M.L.over.r(x - (w >> 1) + 3, y - 6, 1, 6, '#55555f'); M.L.over.r(x + (w >> 1) - 4, y - 6, 1, 6, '#55555f');
     };
     const up = st.upLabel || 'UPTOWN', down = st.downLabel || 'DOWNTOWN & BKLYN';
-    const lu = (st.sides && st.sides.up) || st.lines, ld = (st.sides && st.sides.down) || st.lines;
+    const lu = st.sides ? st.sides.up : st.lines, ld = st.sides ? st.sides.down : st.lines;
     if (lu) { sign(14 * 16, 5 * 16 + 2, up, lu); sign(28 * 16, 5 * 16 + 2, up, lu); }
     if (ld) { sign(14 * 16, 9 * 16 + 4, down, ld); sign(28 * 16, 9 * 16 + 4, down, ld); }
     M.spot('platform', 11, 7, 'right'); M.spot('top', 20, 5, 'up'); M.spot('bottom', 20, 10, 'down');

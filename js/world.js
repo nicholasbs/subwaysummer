@@ -13,7 +13,7 @@
     winter: [['clear', 0.36], ['cloudy', 0.26], ['snow', 0.24], ['blizzard', 0.05], ['rain', 0.09]],
   };
   // scripted days (absolute day within year)
-  const SCRIPT = { 0: 'clear', 1: 'clear', 2: 'rain', 5: 'clear', 6: 'clear', 13: 'clear', 14: 'heat', 15: 'heat', 17: 'clear', 16: 'storm', 23: 'heat', 41: 'clear', 48: 'clear', 51: 'snow', 54: 'clear', 55: 'clear', 56: 'clear', 58: 'blizzard', 59: 'clear', 66: 'snow', 77: 'rain', 83: 'clear' };
+  const SCRIPT = { 0: 'clear', 1: 'clear', 2: 'rain', 5: 'clear', 6: 'clear', 12: 'clear', 13: 'clear', 45: 'cloudy', 62: 'cloudy', 14: 'heat', 15: 'heat', 17: 'clear', 16: 'storm', 23: 'heat', 41: 'clear', 48: 'clear', 51: 'snow', 54: 'clear', 55: 'clear', 56: 'clear', 58: 'blizzard', 59: 'clear', 66: 'snow', 77: 'rain', 83: 'clear' };
   Wx.roll = function (day) {
     const season = T.season(day), yd = day % 84;
     let type = SCRIPT[yd];

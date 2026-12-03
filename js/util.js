@@ -72,6 +72,6 @@ window.G = window.G || {};
     return G.rgb2hex(G.lerp(a[0], b[0], t), G.lerp(a[1], b[1], t), G.lerp(a[2], b[2], t));
   };
 
-  G.fmtMoney = (n) => '$' + Math.round(n).toLocaleString('en-US');
+  G.fmtMoney = (n) => (Math.abs(n) < 100 && Math.abs(n % 1) > 0.001 ? '$' + n.toFixed(2) : '$' + Math.round(n).toLocaleString('en-US'));
   G.cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 })();
