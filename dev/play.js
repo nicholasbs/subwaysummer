@@ -26,6 +26,15 @@ const OUT = process.env.SHOTS || '/tmp/claude-0/-home-user-linkedin-data/f21e888
       await pg.click('#title-btns .pbtn:last-child'); await pg.waitForTimeout(300);
       await pg.fill('input.name', 'Nick'); await pg.click('#panel-body .pbtn.big'); await pg.waitForTimeout(1500);
     },
+    at: (tx, ty, dir) => pg.evaluate(([x, y, d]) => { const p = G.game.player; p.x = x * 16 + 8; p.y = y * 16 + 13; if (d) p.dir = d; }, [tx, ty, dir]),
+    spot: (name) => pg.evaluate((n) => { const s = G.game.map.spots[n]; if (!s) return null; const p = G.game.player; p.x = s.x * 16 + 8; p.y = s.y * 16 + 13; p.dir = s.dir; return s; }, name),
+    dump: () => pg.evaluate(() => { const M = G.game.map, ob = {}; for (const k in M.objs) { const o = M.objs[k]; const key = o.type + (o.kind ? ':' + o.kind : '') + (o.id ? ':' + o.id : ''); (ob[key] = ob[key] || []).push(k); } const o2 = {}; for (const k in ob) o2[k] = ob[k].slice(0, 3).join(' '); return JSON.stringify({ id: M.id, w: M.w, h: M.h, warps: M.warps, spots: M.spots, objs: o2, ents: G.game.ents.filter(e => e.interact || e.npc).map(e => (e.npc || e.label || e.name || '?') + '@' + Math.floor(e.x / 16) + ',' + Math.floor(e.y / 16)) }); }),
+    // use object at tile: stand below it facing up (or given offset)
+    use: async (tx, ty, from) => { const d = from || 'up'; const off = { up: [0, 1], down: [0, -1], left: [1, 0], right: [-1, 0] }[d]; await H.at(tx + off[0], ty + off[1], d); await pg.waitForTimeout(80); await H.key('z', 60); await pg.waitForTimeout(250); },
+    talk: async (name) => { const ok = await pg.evaluate((n) => { const e = G.game.ents.find(e => e.npc === n || e.label === n || e.name === n); if (!e) return false; const p = G.game.player; p.x = e.x; p.y = e.y + 14; p.dir = 'up'; return true; }, name); if (!ok) { console.log('no ent', name); return false; } await pg.waitForTimeout(80); await H.key('z', 60); await pg.waitForTimeout(250); return true; },
+    text: () => pg.evaluate(() => { const d = document.getElementById('dialog'), c = document.getElementById('choices'); return (d.classList.contains('hidden') ? '' : d.innerText.replace(/\n/g, ' / ')) + (c.classList.contains('hidden') ? '' : ' || ' + c.innerText.replace(/\n/g, ' | ')); }),
+    // advance while logging dialog text
+    advLog: async (max, pick) => { for (let i = 0; i < (max || 40); i++) { const st = await pg.evaluate(() => ({ modal: G.UI.modal, busy: G.game.busy, ch: !document.getElementById('choices').classList.contains('hidden') })); if (!st.modal && !st.busy) return; const t = await H.text(); if (t) console.log('  >', t.slice(0, 220)); if (st.ch && pick !== undefined) { const p = typeof pick === 'function' ? pick(i, t) : pick; for (let j = 0; j < p; j++) await H.key('ArrowDown', 30); } await H.key('z', 50); await pg.waitForTimeout(160); } },
     tp: (map, spot) => pg.evaluate(([m, s]) => { G.loadMap(m, s); }, [map, spot]),
   };
   try { await require(path.resolve(scen))(H); } catch (e) { console.log('SCENARIO ERROR', e.message); await H.shot('error'); }

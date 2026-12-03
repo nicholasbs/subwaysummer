@@ -47,7 +47,7 @@ canvas#fx { pointer-events: none; }
 #banner-s { font-size: 15px; color: var(--gold); }
 @keyframes bannerIn { 0% { opacity: 0; transform: translateY(8px); } 12% { opacity: 1; transform: none; } 80% { opacity: 1; } 100% { opacity: 0; } }
 
-#toasts { position: absolute; left: 50%; transform: translateX(-50%); top: calc(var(--sat) + 96px); display: flex; flex-direction: column; gap: 5px; align-items: center; pointer-events: none; width: 94%; max-width: 420px; z-index: 30; }
+#toasts { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(var(--sab, 0px) + 200px); display: flex; flex-direction: column-reverse; gap: 5px; align-items: center; pointer-events: none; width: 94%; max-width: 420px; z-index: 30; }
 .toast { background: rgba(31, 36, 64, 0.96); border: 2px solid var(--gold); border-radius: 8px; padding: 5px 10px; font-size: 14px; display: flex; align-items: center; gap: 8px; animation: toastIn 4s ease forwards; box-shadow: 0 3px 0 rgba(0, 0, 0, 0.4); max-width: 100%; }
 .toast.sms { border-color: var(--blue); } .toast.bad { border-color: var(--red); } .toast.moment { border-color: #ff9fd0; background: rgba(60, 30, 70, 0.96); }
 .toast img, .ico { width: 24px; height: 24px; image-rendering: pixelated; flex: 0 0 auto; }

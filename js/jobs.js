@@ -98,7 +98,7 @@
     jb.today = true;
     await UI.fade(true, 250);
     const b = M.spots.behind; p.x = b.x * 16 + 8; p.y = b.y * 16 + 12; p.face('down'); p.sync();
-    game.ents.forEach((e) => { if (e.npc === 'tomas' && M.npcSpots.barista2) { /* stays */ } });
+    game.ents.slice().forEach((e) => { if (e.npc === 'tomas' || e.npc === 'june') e.remove(); });
     await UI.fade(false, 250);
     if (!jb.shifts) {
       await G.say('june', 'First shift! Okay. Customers show what they want in a little bubble. Make it at the stations behind you, then hand it over the counter.');
@@ -122,6 +122,7 @@
     G.passTime(240); G.energy(-16 - sh.miss);
     const wage = [15, 17, 20][jb.level] * 4;
     jb.shifts++;
+    G.World.spawnNPCs();
     await UI.fade(false, 400);
     G.refreshQuest();
     const good = sh.served >= 9 && sh.miss <= 1;
@@ -156,6 +157,7 @@
       jb.hired = true; S.cred += 2;
       G.Audio.sfx('levelup'); G.Events.moment('job');
       if (S.quest === 'job') G.setQuest('rent');
+      if (hNow() >= 6.5 && hNow() <= 15 && S.energy >= 15) { await G.say('tomas', 'Actually — the line\'s about to be out the door. You free right now?'); return offerShift('tomas'); }
       return true;
     }
     if (first) return true;
@@ -496,5 +498,6 @@
     return true;
   };
   J.busy = () => !!(shift || run || walk);
+  J.debug = () => (shift ? shift.custs.filter((c) => c.state === 'wait').map((c) => c.order) : null);
   J.abort = function () { if (shift) { shift.custs.forEach((c) => c.ent.remove()); shift = null; game.timeStop = 0; } if (run) endRun(true); if (walk) { walk.marker.remove(); walk = null; } game.noSave = false; game.speedMul = 1; };
 })();

@@ -605,6 +605,7 @@
     }
   });
   Sub.abort = function () { if (ride) { ride = null; rideHud(); game.camOff = null; game.timeStop = 0; game.onStand = null; G.Audio.amb(null); } st = null; UI.$('board').classList.add('hidden'); };
+  Sub.debug = () => ({ st: st && st.id, top: st && st.train.top && { docked: st.train.top.docked, line: st.train.top.arr.line }, bot: st && st.train.bot && { docked: st.train.bot.docked, line: st.train.bot.arr.line }, ride: ride && { state: ride.state, at: ride.stops[ride.idx], idx: ride.idx, stops: ride.stops, line: ride.line } });
   Sub.riding = () => !!ride;
   Sub.inStation = () => (st ? st.id : null);
 
