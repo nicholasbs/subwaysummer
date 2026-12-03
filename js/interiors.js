@@ -115,7 +115,7 @@
     M.furn('fridge', 0, 2); M.obj(0, 2, { type: 'fridge' }); M.furn('stove', 1, 2); M.obj(1, 2, { type: 'stove' }); M.furn('sink', 2, 2);
     M.furn('counter', 1, 5, { col: '#f4f1e8', top: '#3a3a44' }); M.furn('counter', 2, 5, { col: '#f4f1e8', top: '#3a3a44' }); M.furn('stool', 1, 6); M.furn('stool', 2, 6);
     M.furn('rug', 5, 5, { col: '#3d5a8a' }); M.furn('couch', 5, 4, { col: '#c8b8a0' }); M.obj(5, 4, { type: 'couch' }, 2, 1); M.furn('tv', 5, 8); M.obj(5, 8, { type: 'tv' }, 2, 1);
-    M.furn('shelf', 8, 3 + 3, { books: true }); M.furn('bigplant', 8, 2 + 1);
+    M.furn('shelf', 8, 7, { books: true }); M.furn('bigplant', 8, 3);
     for (let y = 2; y < M.h - 1; y++) if (y !== 6) { M.L.base.r(9 * 16 + 4, y * 16, 8, 16, '#c8c0b0'); M.setSolid(9, y); }
     furnishHome(M, Object.assign({}, ctx, { furniture: Object.assign({ bed: true }, ctx.furniture) }), { x: 11, y: 3 }, { big: true, plant: { x: 13, y: 2 }, lamp: { x: 10, y: 3 }, poster: 12, ac: 13, records: { x: 13, y: 7 } });
     M.obj(3, 1, { type: 'window' }, 2, 1); M.obj(9 + 1, 1, { type: 'window' }, 2, 1);

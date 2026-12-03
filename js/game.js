@@ -388,7 +388,7 @@
     const S = G.S;
     if (!game.busy && !UI.modal && !game.timeStop) advance(dt * game.rate * (game.rateMul || 1));
     updatePlayer(dt);
-    for (const e of game.ents) if (e !== game.player && !e.dead) e.update(dt);
+    for (const e of game.ents) if (e !== game.player && !e.dead) { e.update(dt); if (!(e.x === e.x && e.y === e.y)) { if (e.home && e.home.x === e.home.x) { e.x = e.home.x; e.y = e.home.y; e.target = null; } else e.remove(); } }
     if (game.ents.some((e) => e.dead)) game.ents = game.ents.filter((e) => !e.dead);
     game.hooks.tick.forEach((fn) => fn(dt));
     const p = game.player;

@@ -10,7 +10,7 @@ const OUT = process.env.SHOTS || '/tmp/claude-0/-home-user-linkedin-data/f21e888
   const errs = [];
   pg.on('console', m => { if (m.type() === 'error') { console.log('[console]', m.text().slice(0, 400)); errs.push(m.text()); } });
   pg.on('pageerror', e => { console.log('[pageerror]', e.message, (e.stack || '').split('\n').slice(1, 4).join(' | ')); errs.push(e.message); });
-  await pg.goto('file://' + path.resolve(__dirname, '..', 'index.html'));
+  await pg.goto('file://' + path.resolve(__dirname, '..', process.env.PAGE || 'index.html'));
   await pg.waitForTimeout(800);
   const H = {
     pg, errs,
@@ -35,6 +35,26 @@ const OUT = process.env.SHOTS || '/tmp/claude-0/-home-user-linkedin-data/f21e888
     text: () => pg.evaluate(() => { const d = document.getElementById('dialog'), c = document.getElementById('choices'); return (d.classList.contains('hidden') ? '' : d.innerText.replace(/\n/g, ' / ')) + (c.classList.contains('hidden') ? '' : ' || ' + c.innerText.replace(/\n/g, ' | ')); }),
     // advance while logging dialog text
     advLog: async (max, pick) => { for (let i = 0; i < (max || 40); i++) { const st = await pg.evaluate(() => ({ modal: G.UI.modal, busy: G.game.busy, ch: !document.getElementById('choices').classList.contains('hidden') })); if (!st.modal && !st.busy) return; const t = await H.text(); if (t) console.log('  >', t.slice(0, 220)); if (st.ch && pick !== undefined) { const p = typeof pick === 'function' ? pick(i, t) : pick; for (let j = 0; j < p; j++) await H.key('ArrowDown', 30); } await H.key('z', 50); await pg.waitForTimeout(160); } },
+    // really walk (key input) to a tile along a BFS path; returns false if stuck
+    walkTo: async (tx, ty, opt) => {
+      const path = await pg.evaluate(([tx, ty]) => { const M = G.game.map, p = G.game.player, W = M.w, Hh = M.h; const sx = Math.floor(p.x / 16), sy = Math.floor((p.y - 2) / 16); const prev = new Int32Array(W * Hh).fill(-1); const q = [[sx, sy]]; prev[sy * W + sx] = sy * W + sx; while (q.length) { const [x, y] = q.shift(); if (x === tx && y === ty) break; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= W || ny >= Hh || prev[ny * W + nx] >= 0) continue; if (M.isSolid(nx, ny) && !(nx === tx && ny === ty)) continue; prev[ny * W + nx] = y * W + x; q.push([nx, ny]); } } if (prev[ty * W + tx] < 0) return null; const out = []; let c = ty * W + tx; while (c !== sy * W + sx) { out.unshift([c % W, Math.floor(c / W)]); c = prev[c]; } return out; }, [tx, ty]);
+      if (!path) { console.log('  walkTo: no path to', tx, ty); return false; }
+      const map0 = await pg.evaluate(() => G.game.map.id);
+      let held = null; const hold = async (k) => { if (held === k) return; if (held) await pg.keyboard.up(held); held = k; if (k) await pg.keyboard.down(k); };
+      for (const [wx, wy] of path) {
+        const gx = wx * 16 + 8, gy = wy * 16 + 11; let ok = false;
+        for (let i = 0; i < 80; i++) {
+          const st = await pg.evaluate(() => ({ x: G.game.player.x, y: G.game.player.y, map: G.game.map.id, busy: G.game.busy, modal: G.UI.modal }));
+          if (st.map !== map0 || st.busy || st.modal) { await hold(null); return true; }
+          const dx = gx - st.x, dy = gy - st.y;
+          if (Math.abs(dx) <= 3 && Math.abs(dy) <= 3) { ok = true; break; }
+          await hold(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'ArrowRight' : 'ArrowLeft') : (dy > 0 ? 'ArrowDown' : 'ArrowUp'));
+          await pg.waitForTimeout(40);
+        }
+        if (!ok) { await hold(null); const st = await pg.evaluate(() => ({ x: G.game.player.x, y: G.game.player.y })); console.log('  walkTo STUCK heading to tile', wx, wy, 'at px', Math.round(st.x), Math.round(st.y), 'tile', Math.floor(st.x / 16), Math.floor(st.y / 16)); return false; }
+      }
+      await hold(null); return true;
+    },
     tp: (map, spot) => pg.evaluate(([m, s]) => { G.loadMap(m, s); }, [map, spot]),
   };
   try { await require(path.resolve(scen))(H); } catch (e) { console.log('SCENARIO ERROR', e.message); await H.shot('error'); }

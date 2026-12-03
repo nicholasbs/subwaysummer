@@ -277,7 +277,7 @@
     roofs(M, 0, 44, 10, 2, 91); roofs(M, 14, 44, 26, 2, 92); roofs(M, 44, 44, 10, 2, 93);
     [[2, 11], [16, 11], [22, 11], [30, 11], [37, 11], [46, 11], [51, 11], [3, 36], [8, 36], [47, 36], [52, 36]].forEach(([x, y]) => M.put('tree', x, y, { pit: true }));
     [[9, 11], [14, 11], [39, 11], [44, 11], [9, 16], [44, 16], [9, 36], [14, 36], [39, 36], [44, 36], [25, 11]].forEach(([x, y]) => M.put('lamp', x, y));
-    M.put('trashbags', 20, 10, { n: 2 }); M.put('hydrant', 32, 11); M.put('mailbox', 8, 9); M.put('newsbox', 15, 16, { col: '#3fa652' }); M.put('bikerack', 36, 9); M.put('bikerack', 12 + 30, 9, { col: '#f0c43c' });
+    M.put('trashbags', 20, 10, { n: 2 }); M.put('hydrant', 32, 11); M.put('mailbox', 8, 9); M.put('newsbox', 15, 16, { col: '#3fa652' }); M.put('bikerack', 38, 9); M.put('bikerack', 12 + 30, 9, { col: '#f0c43c' });
     M.put('trafficlight', 9, 17); M.put('trafficlight', 44, 17 + 19); M.put('signpost', 14, 16, { text: 'E 14' }); M.put('signpost', 39, 16 + 20, { text: '1 AV' }); M.put('kiosk', 15, 34); M.put('trashcan', 38, 34);
     M.npcSpots.bookOut = { x: 5, y: 9 }; M.npcSpots.basementOut = { x: 37, y: 9 }; M.npcSpots.parade = { x: 26, y: 14 };
   }, { size: () => [54, 46] });
