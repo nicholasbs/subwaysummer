@@ -380,7 +380,7 @@
   const HOOD = { midtown: 'Midtown. Everyone here is late for something.', union: 'Union Square. Chess hustlers, skaters, a farmers market, and four different protests.', bushwick: 'Bushwick. Murals, warehouses, and a coffee shop every forty feet.', uptown: 'Uptown. The park, the museums, and dogs with better healthcare than you.', coney: 'Coney Island. The end of the line. The edge of the continent.' };
   E.arrived = function (id, ride) {
     const S = G.S;
-    if (S.quest === 'q_train' || S.quest === 'arrive') { if (id === 'union') { G.setQuest('l_train'); UI.toast('Union Sq! Now find the <b>L</b> — it leaves from the BROOKLYN side of the platform (bottom track).', 'pin'); } else if (id === 'bushwick') G.setQuest('find_apt'); }
+    if (S.quest === 'q_train' || S.quest === 'arrive') { if (id === 'union') { G.setQuest('l_train'); UI.toast('Union Sq! The <b>L</b> is on its own platform: take the stairs up, then follow the signs down to the L. You want <b>Brooklyn</b>-bound.', 'pin'); } else if (id === 'eighth' || id === 'sixth') { G.setQuest('l_train'); UI.toast('14 St. Not the way Dev said, but the <b>L</b> stops here too: stairs up, then down to the L platform. <b>Brooklyn</b>-bound.', 'pin'); } else if (id === 'bushwick') G.setQuest('find_apt'); }
     else if (S.quest === 'l_train' && id === 'bushwick') { G.setQuest('find_apt'); UI.toast('Jefferson St. Go up the stairs — the apartment is the brick building with the green door.', 'pin'); }
     if (E.fest() === 'nopants') E.moment('nopants');
   };
@@ -391,7 +391,7 @@
     if (marker) { marker.remove(); marker = null; }
     const S = G.S, q = S.quest;
     let sp = null;
-    if ((q === 'arrive') && M.key === 'midtown') sp = M.spots.subway_midtown;
+    if ((q === 'arrive') && M.key === 'midtown') sp = M.spots.subway_herald;
     if (q === 'arrive' && M.key === 'penn') sp = M.spots.entry;
     if (q === 'find_apt' && M.key === 'bushwick') sp = M.spots.door_apt_bushwick;
     if (q === 'job' && M.key === 'bushwick') sp = M.spots.door_grind;
@@ -443,7 +443,7 @@
     const S = G.S;
     await G.narr('Penn Station. Monday, May 1st, 2:20 in the afternoon.');
     await G.narr('Two bags. $1,400. A diploma still in its cardboard tube. And an address in Brooklyn from a guy named Dev you have never met.');
-    G.sms('dev', 'yo! dev from the listing. take the Q downtown to union sq, switch to the L, get off at jefferson st. 1280 jefferson, green door. buzzer\'s broken just yell');
+    G.sms('dev', 'yo! dev from the listing. from penn walk a block east to herald sq, take the Q downtown to union sq, switch to the brooklyn L, get off at jefferson st. 1280 jefferson, green door. buzzer\'s broken just yell');
     await G.wait(900);
     G.sms('mom', D.MOM[0]);
     S.flags.momIdx = 1;

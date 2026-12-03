@@ -701,7 +701,7 @@
     b.appendChild(cv); G.Subway.drawMap(cv);
     b.appendChild(el('div', 'sec', 'SERVICE STATUS'));
     G.Subway.notices().forEach((n) => b.appendChild(el('div', 'alert', n)));
-    b.appendChild(el('div', 'muted', UI.bullet('Q') + UI.bullet('F') + ' 34 St ↔ Union Sq ↔ Coney Island &nbsp; ' + UI.bullet('L') + ' Union Sq ↔ Jefferson St<br>' + UI.bullet('C') + ' 34 St ↔ 81 St (museum) &nbsp; ' + UI.bullet('Q') + ' 34 St ↔ 86 St (the Met) &nbsp; ' + UI.bullet('A') + ' express'));
+    b.appendChild(el('div', 'muted', UI.bullet('Q') + ' 86 St (the Met) ↔ Herald Sq ↔ Union Sq ↔ Coney Island<br>' + UI.bullet('F') + ' Herald Sq ↔ 14 St–6 Av ↔ Coney Island<br>' + UI.bullet('L') + ' 8 Av ↔ 6 Av ↔ Union Sq ↔ Jefferson St<br>' + UI.bullet('C') + ' 81 St (museum) ↔ Penn Station ↔ 14 St–8 Av &nbsp; ' + UI.bullet('A') + ' same, express'));
     if (game.map.key !== 'car' && !G.Jobs.busy()) {
       b.appendChild(el('div', 'sec', 'CALL A CAR'));
       const co = G.Subway.cabOptions();

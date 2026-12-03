@@ -90,7 +90,9 @@
     UI.showHud(true);
     if (fresh) { S.weather = G.Weather.roll(0); S.forecast = G.Weather.roll(1); }
     if (!S.forecast || !S.forecast.type) S.forecast = G.Weather.roll(S.day + 1);
-    G.loadMap(S.map || 'penn', S.spot || (S.x ? { x: S.x, y: S.y } : 'arrive'), { dir: S.dir });
+    // stations were rebuilt (mezzanine + platforms): an older save inside one restarts at its street stairs
+    const oldSt = (S.map || '').indexOf('station:') === 0 && S.subv !== 2; S.subv = 2;
+    G.loadMap(S.map || 'penn', oldSt ? 'stairs' : S.spot || (S.x ? { x: S.x, y: S.y } : 'arrive'), { dir: S.dir });
     G.refreshQuest();
     G.game.halt = false;
     await UI.fade(false, 600);

@@ -162,12 +162,12 @@
     // Row C roofs
     roofs(M, 0, 38, 11, 6, 31); roofs(M, 19, 38, 13, 6, 32, '#6c7080'); roofs(M, 40, 38, 11, 6, 33);
     // furniture
-    M.subway(20, 16, 'midtown', bl('ACFQ'));
+    M.subway(2, 16, 'midtown', bl('AC')); M.subway(30, 16, 'herald', bl('FQ'));
     M.put('cart', 27, 11, { sign: 'HALAL' }); M.obj(27, 11, { type: 'shop', id: 'halal' }, 2, 1); M.npcSpots.ahmed = { x: 26, y: 11 };
     [[3, 11], [7, 11], [22, 11], [30, 11], [43, 11], [48, 11], [4, 30], [9, 30], [23, 30], [29, 30], [44, 30]].forEach(([x, y]) => M.put('tree', x, y, { pit: true }));
     [[11, 11], [18, 11], [32, 11], [39, 11], [11, 16], [39, 16], [18, 28], [32, 28], [11, 35], [39, 35], [25, 35], [5, 16], [46, 16]].forEach(([x, y]) => M.put('lamp', x, y));
     M.put('hydrant', 9, 11); M.put('trashcan', 12, 9); M.put('mailbox', 19, 11); M.put('newsbox', 33, 9, { col: '#e0752a' }); M.put('newsbox', 33, 10, { col: '#3d6fd8' });
-    M.put('kiosk', 38, 11); M.put('trashcan', 26, 16); M.put('trashbags', 47, 30, { n: 2 }); M.put('trashcan', 18, 30); M.put('hydrant', 39, 29); M.put('bikerack', 2, 16);
+    M.put('kiosk', 38, 11); M.put('trashcan', 26, 16); M.put('trashbags', 47, 30, { n: 2 }); M.put('trashcan', 18, 30); M.put('hydrant', 39, 29); M.put('bikerack', 8, 16);
     M.put('trafficlight', 12, 11); M.put('trafficlight', 33, 16); M.put('trafficlight', 12, 30); M.put('trafficlight', 38, 35);
     M.put('signpost', 17, 11, { text: 'W 34' }); M.put('signpost', 38, 30, { text: '6 AV' }); M.put('signpost', 17, 30, { text: '7 AV' });
     M.put('steam', 24, 13); M.put('steam', 8, 33); M.put('steam', 45, 14); M.steam = [[24, 13], [8, 33], [45, 14]];
@@ -255,7 +255,7 @@
       for (let i = 0; i < 3; i++) M.put('stall', px + 2 + i * 6, py + 13 - 0, { col: i % 2 ? '#d8473d' : '#3fa652', prod: ['#f4f1e8', '#d8473d', '#f0c43c', '#3fa652', '#d8473d'] });
       M.obj(px + 2, py + 13, { type: 'shop', id: 'holiday' }, 15, 1);
     }
-    M.subway(26, 34 - 2 + 0, 'union', bl('LQF'));
+    M.subway(26, 34 - 2 + 0, 'union', bl('LQ')); M.subway(3, 16, 'sixth', bl('FL'));
     // east block: community garden + tenement
     const gx = 44, gy = 19;
     M.tiles('grass', gx, gy, 10, 9); M.walkRect(gx, gy, 10, 9, 0);

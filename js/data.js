@@ -193,8 +193,8 @@
   D.MOMENT_ICON = (id) => 'star';
 
   D.QUESTS = {
-    arrive: 'Find the subway. Dev said: <b>Q train downtown</b>, then the <b>L</b>.',
-    q_train: 'Take a downtown <b>Q</b> (or <b>F</b>) to <b>Union Sq</b>.',
+    arrive: 'Dev said: walk east to <b>Herald Sq</b>, take the <b>Q</b> downtown, then the <b>L</b>.',
+    q_train: 'Take a downtown <b>Q</b> to <b>Union Sq</b>.',
     l_train: 'Transfer to the Brooklyn-bound <b>L</b>. Get off at <b>Jefferson St</b>.',
     find_apt: 'Find <b>1280 Jefferson</b> — the brick building with the green door.',
     sleep1: 'You made it. Look around the block (bodega downstairs!) — then <b>sleep</b> in your room.',

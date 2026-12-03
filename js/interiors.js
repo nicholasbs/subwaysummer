@@ -329,38 +329,67 @@
   }, { size: () => [12, 10] });
 
   // ---------- SUBWAY STATION ----------
-  // param = station id. Layout: fare zone x0..6, turnstiles x=7, platform x8.., tracks rows 2-4 (uptown side) & 11-13 (downtown side)
-  const ST_W = 38, ST_H = 16;
+  // param = station id. Every station is a cutaway: a mezzanine on top (street stairs, fare control,
+  // stair heads) and, below it, one or more blocks of platforms and tracks. Stairs join them.
+  // A block is a list of tokens: 'P' platform, 'W' dividing wall, 'Q-' / 'Q+' a track (line + direction).
+  const ST_W = 38, MEZZ_H = 12, PX0 = 8;
+  const DIR_LAB = { A: ['UPTOWN', 'DOWNTOWN & BKLYN'], C: ['UPTOWN', 'DOWNTOWN & BKLYN'], F: ['UPTOWN & QUEENS', 'DOWNTOWN & BKLYN'], Q: ['UPTOWN', 'DOWNTOWN & BKLYN'], L: ['8 AV', 'BROOKLYN'] };
+  function stLayout(param) {
+    const st = (G.Subway && G.Subway.STATIONS[param]) || {};
+    const blocks = st.blocks || [['Q-', 'P', 'Q+']];
+    let y = MEZZ_H; const plats = [], tracks = [], walls = [];
+    blocks.forEach((blk, bi) => {
+      const items = blk.map((tok) => (tok === 'P' ? { k: 'P' } : tok === 'W' ? { k: 'W' } : { k: 'T', line: tok[0], dir: tok[1] === '-' ? -1 : 1 }));
+      walls.push({ y, tile: true }); y += 2;
+      items.forEach((it, i) => {
+        const prev = items[i - 1], next = items[i + 1];
+        if (it.k === 'P') {
+          it.tAbove = !!(prev && prev.k === 'T'); it.tBelow = !!(next && next.k === 'T');
+          it.rows = it.tAbove && it.tBelow ? 5 : it.tAbove ? 4 : 3;
+          it.y = y; it.block = bi; it.idx = plats.length; it.sx = 11 + 6 * it.idx; it.tracks = [];
+          plats.push(it); y += it.rows;
+        } else if (it.k === 'T') { it.row = y; it.block = bi; it.id = 't' + tracks.length; tracks.push(it); y += 3; }
+        else { walls.push({ y, tile: true }); y += 2; }
+      });
+      items.forEach((it, i) => {
+        if (it.k !== 'T') return;
+        const prev = items[i - 1], next = items[i + 1];
+        if (prev && prev.k === 'P') { it.plat = prev; it.kind = 'bot'; it.edge = prev.y + prev.rows - 1; it.y = it.row * 16 - 2; }
+        else { it.plat = next; it.kind = 'top'; it.edge = next.y; it.y = it.row * 16 + 2; }
+        it.plat.tracks.push(it);
+        const lab = (st.lab && st.lab[it.line]) || DIR_LAB[it.line] || ['UPTOWN', 'DOWNTOWN'];
+        it.lab = lab[it.dir < 0 ? 0 : 1];
+      });
+      walls.push({ y, tile: false }); y += 2;
+    });
+    return { h: y, plats, tracks, walls, st };
+  }
   define('station', (param, ctx) => (G.Subway ? G.Subway.stationName(param) : param), false, function (M, env, ctx, param) {
-    const st = (G.Subway && G.Subway.STATIONS[param]) || { name: param, accent: '#3d6fd8', lines: 'Q' };
-    const acc = st.accent || '#3d6fd8';
-    const p = M.L.base;
-    p.r(0, 0, ST_W * 16, ST_H * 16, '#17141f'); M.solidRect(0, 0, ST_W, ST_H);
-    // tunnel back wall (white tile) rows 0-1
-    for (let x = 0; x < ST_W; x++) {
-      p.r(x * 16, 0, 16, 32, '#e4e0d4');
-      for (let j = 0; j < 32; j += 4) p.r(x * 16, j + 3, 16, 1, '#c8c4b8');
-      for (let j = 0; j < 32; j += 4) p.r(x * 16 + ((j / 4) % 2 ? 4 : 12), j, 1, 3, '#c8c4b8');
-      p.r(x * 16, 20, 16, 4, acc); p.r(x * 16, 20, 16, 1, sh(acc, 0.3)); p.r(x * 16, 23, 16, 1, sh(acc, -0.3));
-    }
-    // station name mosaics
-    const nm = st.short || st.name;
-    for (let x = 12; x < ST_W - 4; x += 10) { const w = Art.textW(nm) + 8; p.r(x * 16 - (w >> 1), 6, w, 11, acc); p.r(x * 16 - (w >> 1) + 1, 7, w - 2, 9, '#1b1726'); p.ctext(x * 16, 9, nm, '#f4f1e8'); }
-    // tracks
-    for (let y of [2, 3, 4, 11, 12, 13]) for (let x = 8; x < ST_W; x++) Art.tiles[y === 3 || y === 12 ? 'rails' : 'track'](p, x * 16, y * 16, x, y, env);
-    p.r(8 * 16, 2 * 16, (ST_W - 8) * 16, 4, '#17141f');
-    // far wall below bottom track
-    for (let x = 8; x < ST_W; x++) { p.r(x * 16, 14 * 16, 16, 32, '#2a2530'); p.r(x * 16, 14 * 16, 16, 2, '#3a3340'); }
-    // platform
-    M.tiles('concrete', 8, 6, ST_W - 8, 4); M.tiles('platedge', 8, 5, ST_W - 8, 1, true); M.tiles('platedge', 8, 10, ST_W - 8, 1, false);
-    M.solidRect(8, 5, ST_W - 8, 6, 0);
-    // fare zone
-    for (let y = 2; y < 5; y++) for (let x = 0; x < 8; x++) { p.r(x * 16, y * 16, 16, 16, '#e4e0d4'); for (let j = 0; j < 16; j += 4) p.r(x * 16, y * 16 + j + 3, 16, 1, '#c8c4b8'); }
-    p.r(0, 4 * 16 + 4, 8 * 16, 4, acc);
-    M.tiles('concrete', 0, 5, 8, 6, '#8a8884'); M.solidRect(0, 5, 8, 6, 0);
-    for (let x = 0; x < 8; x++) { p.r(x * 16, 11 * 16, 16, 16, '#2a2530'); }
-    // stairs up (exit)
-    if (!st.limbo) {
+    const lay = stLayout(param);
+    const st = Object.assign({ name: param, accent: '#3d6fd8' }, lay.st);
+    const acc = st.accent || '#3d6fd8', H = lay.h;
+    const p = M.L.base, nm = st.short || st.name;
+    p.r(0, 0, ST_W * 16, H * 16, '#17141f'); M.solidRect(0, 0, ST_W, H);
+    const tileWall = (x0, y0, w, h) => { for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) { p.r(x * 16, y * 16, 16, 16, '#e4e0d4'); for (let j = 0; j < 16; j += 4) { p.r(x * 16, y * 16 + j + 3, 16, 1, '#c8c4b8'); p.r(x * 16 + ((j / 4 + y) % 2 ? 4 : 12), y * 16 + j, 1, 3, '#c8c4b8'); } } };
+    const stripe = (x0, w, py) => { p.r(x0 * 16, py, w * 16, 4, acc); p.r(x0 * 16, py, w * 16, 1, sh(acc, 0.3)); p.r(x0 * 16, py + 3, w * 16, 1, sh(acc, -0.3)); };
+    const tablets = (py, skip) => { for (let x = 15; x < ST_W - 3; x += 12) { if (skip && skip(x)) continue; const w = Art.textW(nm) + 8; p.r(x * 16 - (w >> 1), py, w, 11, acc); p.r(x * 16 - (w >> 1) + 1, py + 1, w - 2, 9, '#1b1726'); p.ctext(x * 16, py + 3, nm, '#f4f1e8'); } };
+    const stairsUp = (x, y) => { // 2x2 flight rising away from the viewer; (x, y) is its top-left tile
+      p.r(x * 16, y * 16, 32, 32, '#3a3340'); for (let i = 0; i < 7; i++) p.r(x * 16 + 2, y * 16 + 3 + i * 4, 28, 2, sh('#9c9a96', -0.08 * (6 - i)));
+      p.r(x * 16 - 2, y * 16, 2, 32, '#55555f'); p.r(x * 16 + 32, y * 16, 2, 32, '#55555f'); p.r(x * 16 - 2, y * 16, 36, 2, '#55555f');
+    };
+    const sign = (x, y, txt, lines) => {
+      const w = Art.textW(txt) + lines.length * 8 + 10;
+      x = G.clamp(x, (w >> 1) + 2, ST_W * 16 - (w >> 1) - 2);
+      M.L.over.r(x - (w >> 1), y, w, 10, '#1b1726'); M.L.over.r(x - (w >> 1), y, w, 1, '#f4f1e8');
+      let bx = x - (w >> 1) + 5; lines.split('').forEach((l) => { M.L.over.bullet(bx, y + 5, l, LINES[l]); bx += 8; });
+      M.L.over.text(bx, y + 3, txt, '#f4f1e8');
+      M.L.over.r(x - (w >> 1) + 3, y - 6, 1, 6, '#55555f'); M.L.over.r(x + (w >> 1) - 4, y - 6, 1, 6, '#55555f');
+    };
+    // ----- mezzanine: wall rows 0-4, floor rows 5-9, stair heads in row 10 -----
+    tileWall(0, 0, ST_W, 5); stripe(0, ST_W, 20); tablets(6); stripe(0, ST_W, 4 * 16 + 4);
+    M.tiles('concrete', 0, 5, 8, 5, '#8a8884'); M.tiles('concrete', 8, 5, ST_W - 8, 5); M.solidRect(0, 5, ST_W, 5, 0);
+    for (let x = 0; x < ST_W; x++) { p.r(x * 16, 10 * 16, 16, 32, '#2a2530'); p.r(x * 16, 10 * 16, 16, 2, '#3a3340'); }
+    if (!st.limbo && !st.noExit) {
       p.r(1 * 16, 3 * 16, 32, 32, '#3a3340'); for (let i = 0; i < 7; i++) p.r(1 * 16 + 2, 3 * 16 + 2 + i * 4, 28, 2, sh('#9c9a96', -0.08 * (6 - i)));
       p.r(1 * 16 - 2, 3 * 16, 2, 32, '#55555f'); p.r(3 * 16, 3 * 16, 2, 32, '#55555f');
       M.warp(1, 4, { map: st.map, spot: 'subway_' + param, exit: true }); M.warp(2, 4, { map: st.map, spot: 'subway_' + param, exit: true });
@@ -370,39 +399,75 @@
       M.obj(1, 4, look('EXIT', st.exitText || 'The exit is gated shut for the night. Somewhere above you, a neighborhood you have never seen is asleep.'), 2, 1);
     }
     M.spot('stairs', 2, 5, 'down');
-    // machine, map, notice
     M.furn('machine', 4, 5 - 1, { col: '#3d6fd8' }); M.obj(4, 4, { type: 'omny' });
     Art.painting(p, 5 * 16 + 3, 2 * 16 + 6, 'map', 12, 12); M.obj(5, 4, { type: 'subwaymap' }); M.setSolid(5, 4);
     p.r(6 * 16 + 3, 2 * 16 + 6, 11, 14, '#f4f1e8'); p.r(6 * 16 + 4, 2 * 16 + 7, 9, 3, '#f0c43c'); for (let j = 0; j < 4; j++) p.r(6 * 16 + 5, 2 * 16 + 12 + j * 2, 7, 1, '#2a2238');
     M.obj(6, 4, { type: 'servicenotice' }); M.setSolid(6, 4); M.setSolid(4, 4); M.setSolid(0, 4); M.setSolid(3, 4); M.setSolid(7, 4);
-    // turnstiles at x=7 rows 6..8, fence at 5, 9, 10
-    for (const y of [5, 9, 10]) { p.r(7 * 16 + 6, y * 16, 4, 16, '#55555f'); for (let j = 0; j < 16; j += 3) p.r(7 * 16, y * 16 + j, 16, 1, '#77777f'); M.setSolid(7, y); }
+    for (const y of [5, 9]) { p.r(7 * 16 + 6, y * 16, 4, 16, '#55555f'); for (let j = 0; j < 16; j += 3) p.r(7 * 16, y * 16 + j, 16, 1, '#77777f'); M.setSolid(7, y); }
     for (const y of [6, 7, 8]) { M.furn('turnstile', 7, y); M.objs['7,' + y] = { type: 'turnstile' }; }
     M.turnstileX = 7;
-    // platform furniture
-    for (let x = 12; x < ST_W - 2; x += 6) { M.furn('column', x, 8, { col: sh(acc, -0.35), sign: null }); }
-    M.furn('sbench', 15, 7); M.furn('sbench', 27, 7); M.obj(15, 7, { type: 'bench' }, 2, 1); M.obj(27, 7, { type: 'bench' }, 2, 1);
-    M.furn('trashcan' in Art.furn ? 'trashcan' : 'crate', 21, 7, { col: '#3c6b52' });
-    // hanging direction signs (over)
-    const sign = (x, y, txt, lines) => {
-      const w = Art.textW(txt) + lines.length * 8 + 10;
-      M.L.over.r(x - (w >> 1), y, w, 10, '#1b1726'); M.L.over.r(x - (w >> 1), y, w, 1, '#f4f1e8');
-      let bx = x - (w >> 1) + 5; lines.split('').forEach((l) => { M.L.over.bullet(bx, y + 5, l, LINES[l]); bx += 8; });
-      M.L.over.text(bx, y + 3, txt, '#f4f1e8');
-      M.L.over.r(x - (w >> 1) + 3, y - 6, 1, 6, '#55555f'); M.L.over.r(x + (w >> 1) - 4, y - 6, 1, 6, '#55555f');
-    };
-    const up = st.upLabel || 'UPTOWN', down = st.downLabel || 'DOWNTOWN & BKLYN';
-    const lu = st.sides ? st.sides.up : st.lines, ld = st.sides ? st.sides.down : st.lines;
-    if (lu) { sign(14 * 16, 5 * 16 + 2, up, lu); sign(28 * 16, 5 * 16 + 2, up, lu); }
-    if (ld) { sign(14 * 16, 9 * 16 + 4, down, ld); sign(28 * 16, 9 * 16 + 4, down, ld); }
-    M.spot('platform', 11, 7, 'right'); M.spot('top', 20, 5, 'up'); M.spot('bottom', 20, 10, 'down');
-    M.trackTop = { y: 2 * 16 + 2, edge: 5 }; M.trackBot = { y: 11 * 16 - 2, edge: 10 };
-    M.platX = [8, ST_W - 1];
-    M.npcSpots.busker = { x: 23, y: 8 }; M.npcSpots.w1 = { x: 18, y: 6 }; M.npcSpots.w2 = { x: 25, y: 9 }; M.npcSpots.w3 = { x: 31, y: 7 }; M.npcSpots.w4 = { x: 10, y: 9 }; M.npcSpots.rat = { x: 24, y: 12 };
+    M.furn('sbench', 33, 5); M.obj(33, 5, { type: 'bench' }, 2, 1);
     for (let x = 4; x < ST_W; x += 6) M.light(x * 16, 7 * 16 + 8, 90, [0.9, 1, 0.95], 0.22, false);
+    // ----- walls, tracks, platforms -----
+    lay.walls.forEach((w) => {
+      if (w.tile) { tileWall(0, w.y, ST_W, 2); stripe(0, ST_W, w.y * 16 + 20); tablets(w.y * 16 + 6, (x) => lay.plats.some((P) => P.y === w.y + 2 && !P.tAbove && Math.abs(x - P.sx - 1) < 4)); }
+      else for (let x = 0; x < ST_W; x++) { p.r(x * 16, w.y * 16, 16, 32, '#2a2530'); p.r(x * 16, w.y * 16, 16, 2, '#3a3340'); }
+    });
+    lay.tracks.forEach((t) => {
+      for (let j = 0; j < 3; j++) for (let x = 0; x < ST_W; x++) Art.tiles[j === 1 ? 'rails' : 'track'](p, x * 16, (t.row + j) * 16, x, t.row + j, env);
+      if (t.kind === 'top') p.r(0, t.row * 16, ST_W * 16, 4, '#17141f');
+    });
+    lay.plats.forEach((P) => {
+      const y = P.y, n = P.rows;
+      p.r(0, y * 16, PX0 * 16, n * 16, '#2a2530');
+      M.tiles('concrete', PX0, y, ST_W - PX0, n); M.solidRect(PX0, y, ST_W - PX0, n, 0);
+      if (P.tAbove) M.tiles('platedge', PX0, y, ST_W - PX0, 1, true);
+      if (P.tBelow) M.tiles('platedge', PX0, y + n - 1, ST_W - PX0, 1, false);
+      // stairs to the mezzanine
+      const sx = P.sx; let sy, ay;
+      if (P.tAbove) { sy = y + 1; ay = y + 3; } else { sy = y - 2; ay = y; }
+      stairsUp(sx, sy); M.setSolid(sx, sy); M.setSolid(sx + 1, sy);
+      M.warp(sx, sy + 1, { tp: { x: sx, y: 9, dir: 'up' } }); M.warp(sx + 1, sy + 1, { tp: { x: sx + 1, y: 9, dir: 'up' } });
+      // stair head on the mezzanine
+      p.r(sx * 16, 10 * 16, 32, 32, '#17141f'); for (let i = 0; i < 6; i++) p.r(sx * 16 + 2, 10 * 16 + 1 + i * 4, 28, 2, sh('#9c9a96', -0.1 * i - 0.05));
+      p.r(sx * 16 - 2, 10 * 16 - 6, 2, 30, '#55555f'); p.r(sx * 16 + 32, 10 * 16 - 6, 2, 30, '#55555f');
+      M.warp(sx, 10, { tp: { x: sx, y: ay, dir: 'down' } }); M.warp(sx + 1, 10, { tp: { x: sx + 1, y: ay, dir: 'down' } });
+      const lines = P.tracks.map((t) => t.line).filter((l, i, a) => a.indexOf(l) === i).join('');
+      const labs = P.tracks.map((t) => t.lab).filter((l, i, a) => a.indexOf(l) === i);
+      const txt = (st.signs && st.signs[P.idx]) || (labs.length === 1 || labs.join(' & ').length <= 16 ? labs.join(' & ') : 'BOTH DIRECTIONS');
+      sign(sx * 16 + 16, (P.idx % 2 ? 8 * 16 + 9 : 7 * 16 + 12), txt, lines);
+      P.sign = txt; P.lines = lines;
+      if (P.tAbove) { M.L.over.r(sx * 16 + 1, sy * 16 - 9, 30, 8, '#1b1726'); M.L.over.ctext(sx * 16 + 16, sy * 16 - 7, 'EXIT', '#f4f1e8'); }
+      else p.ctext(sx * 16 + 16, sy * 16 + 2, 'EXIT', '#d8473d', '#f4f1e8');
+      // track signs
+      P.tracks.forEach((t) => { const py = t.kind === 'top' ? t.edge * 16 + 2 : (t.edge - 1) * 16 + 4; [15, 27].forEach((x) => sign(x * 16 + (P.tAbove ? 0 : 8), py, t.lab, t.line)); });
+      // furniture
+      const mid = P.tAbove && P.tBelow ? y + 2 : P.tAbove ? y + 1 : -1;
+      if (mid >= 0) for (let x = 14; x < ST_W - 2; x += 6) M.furn('column', x, mid, { col: sh(acc, -0.35), sign: null });
+      const by = P.tAbove ? y + (P.tBelow ? 2 : 3) : y;
+      M.furn('sbench', 34, by); M.obj(34, by, { type: 'bench' }, 2, 1);
+      M.furn('trashcan' in Art.furn ? 'trashcan' : 'crate', 9, P.tAbove ? y + 2 : y, { col: '#3c6b52' });
+      P.wy = P.tAbove ? y + 3 : y + 1;
+      for (let x = 10; x < ST_W; x += 7) M.light(x * 16, (y + n / 2) * 16, 80, [0.9, 1, 0.95], 0.2, false);
+      M.spot('plat' + P.idx, sx, ay, 'down');
+    });
+    // directory by the turnstiles
+    p.r(9 * 16 + 1, 2 * 16 + 5, 30, 20, '#1b1726'); p.r(9 * 16 + 1, 2 * 16 + 5, 30, 1, '#f4f1e8'); p.ctext(10 * 16, 2 * 16 + 8, 'TRAINS', '#f4f1e8');
+    { let bx = 10 * 16 - (lay.plats.length > 3 ? 14 : 4 * lay.plats.map((P) => P.lines).join('').length) + 3; const seen = {}; lay.plats.forEach((P) => P.lines.split('').forEach((l) => { if (seen[l]) return; seen[l] = 1; p.bullet(bx, 2 * 16 + 19, l, LINES[l]); bx += 8; })); }
+    M.obj(9, 4, look('DIRECTORY', 'Stairs along the mezzanine, left to right: ' + lay.plats.map((P) => P.lines.split('').join('/') + ' ' + P.sign.toLowerCase().replace(/\b(av|bklyn)\b/g, (m) => m[0].toUpperCase() + m.slice(1))).join(' · ') + '.'), 2, 1);
+    M.tracks = lay.tracks.map((t) => ({ id: t.id, line: t.line, dir: t.dir, y: t.y, row: t.row, edge: t.edge, kind: t.kind, lab: t.lab, plat: t.plat.idx }));
+    M.plats = lay.plats.map((P) => ({ idx: P.idx, y: P.y, rows: P.rows, wy: P.wy, sign: P.sign, lines: P.lines, tracks: P.tracks.map((t) => t.id) }));
+    M.platAt = (ty) => M.plats.find((P) => ty >= P.y && ty < P.y + P.rows) || null;
+    M.spot('platform', lay.plats[0].sx, lay.plats[0].tAbove ? lay.plats[0].y + 3 : lay.plats[0].y, 'down');
+    M.platX = [PX0, ST_W - 1];
+    const wx = [16, 21, 28, 31];
+    for (let k = 0; k < 4; k++) { const P = lay.plats[k % lay.plats.length]; M.npcSpots['w' + (k + 1)] = { x: wx[k], y: P.wy }; }
+    M.npcSpots.busker = { x: 30, y: 6 };
+    const lt = lay.tracks[lay.tracks.length - 1]; M.npcSpots.rat = { x: 24, y: lt.row + 1 };
+    M.npcSpots.pizza = { x: 33, y: lay.plats[0].wy };
     M.dim = 0.72;
     M.station = param;
-  }, { size: () => [ST_W, ST_H] });
+  }, { size: (param) => [ST_W, stLayout(param).h] });
 
   // ---------- SUBWAY CAR ----------
   const CAR_W = 22, CAR_H = 8;

@@ -44,7 +44,7 @@
   // ---------- state ----------
   G.newState = function (o) {
     return Object.assign({
-      v: 1, name: 'Alex', gender: 'f', look: {}, day: 0, t: 14 * 60 + 20, money: 1400, energy: 85,
+      v: 1, subv: 2, name: 'Alex', gender: 'f', look: {}, day: 0, t: 14 * 60 + 20, money: 1400, energy: 85,
       map: 'penn', x: 0, y: 0, dir: 'down', spot: 'arrive',
       home: null, lease: null, flags: {}, hearts: {}, met: {}, talked: {}, gifted: {}, inv: {}, moments: {}, sms: [], quest: null,
       jobs: { barista: { hired: false, shifts: 0, level: 0, today: false }, office: { hired: false, level: 0, days: 0, late: 0, missed: 0, today: false, applied: false, interview: null }, courier: { runs: 0 }, dogs: { hired: false, walks: 0, today: false, love: 0 } },
@@ -334,6 +334,15 @@
           // step back out
           if (game.map === M) { p.y = (ty + 1) * 16 + 12; p.x = tx * 16 + 8; p.face('down'); p.sync(); game.lastTile = tx + ',' + (ty + 1); }
         });
+      } else if (w.tp) {
+        // stairs within one map (station mezzanine <-> platforms)
+        game.auto = null; game.busy++; p.moving = false; p.pose();
+        if (G.Audio) G.Audio.sfx('stairs');
+        UI.fade(true, 130).then(() => {
+          if (game.map === M) { p.x = w.tp.x * 16 + 8; p.y = w.tp.y * 16 + 12; p.face(w.tp.dir || 'down'); p.sync(); game.lastTile = w.tp.x + ',' + w.tp.y; R.cam.x = p.x; R.cam.y = p.y - 8; }
+          game.busy--; UI.fade(false, 130);
+        });
+        return;
       } else if (w.map) {
         if (G.warpGuard && G.warpGuard(w, M) === false) { return; }
         G.warp(w.map, w.spot, { sfx: w.exit || M.key === 'station' || w.map.indexOf('station') === 0 ? 'stairs' : 'door' });

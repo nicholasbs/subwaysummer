@@ -3,9 +3,9 @@ module.exports = async (H) => {
   await H.ev(() => { G.S.quest = 'l_train'; G.S.sub.rides = 1; G.S.t = 1150; });
   await H.tp('station:union', 'stairs'); await H.wait(600);
   await H.use(7, 7, 'right'); await H.advLog(10); await H.wait(300);
-  const info = await H.ev(() => ({ top: G.game.map.trackTop, bot: G.game.map.trackBot }));
+  const info = { bot: await H.ev(() => G.Subway.debugTrack('L', 1)) };
   await H.at(20, info.bot.edge, 'down');
-  for (let i = 0; i < 160; i++) { const r = await H.ev(() => G.Subway.debug()); if (r.bot && r.bot.docked && r.bot.line === 'L') break; await H.wait(400); }
+  for (let i = 0; i < 160; i++) { const r = await H.ev(() => G.Subway.debugTrack('L', 1)); if (r && r.docked) break; await H.wait(400); }
   await H.key('z', 80); await H.wait(1500); await H.advLog(10);
   for (let i = 0; i < 80; i++) {
     await H.wait(800);

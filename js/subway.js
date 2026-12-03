@@ -6,24 +6,35 @@
   const LINES = G.Maps.LINES;
   const FARE = 2.9;
 
+  // Each station is drawn from `blocks` (top to bottom): 'P' platform, 'W' wall, 'Q-'/'Q+' a track
+  // for that line and direction (- uptown / toward the first stop, + downtown). See interiors.js.
+  const AC2 = ['C-', 'P', 'A-', 'A+', 'P', 'C+']; // two islands: locals outside, expresses inside
   const ST = (Sub.STATIONS = {
-    midtown: { name: '34 St–Penn Station', short: '34 ST', accent: '#d8473d', lines: 'ACFQ', sides: { up: 'ACFQ', down: 'AFQ' }, upLabel: 'UPTOWN & QUEENS', downLabel: 'DOWNTOWN & BKLYN', map: 'midtown', hood: 'Midtown' },
-    union: { name: '14 St–Union Sq', short: 'UNION SQ', accent: '#3fa652', lines: 'LQF', sides: { up: 'QF', down: 'LQF' }, upLabel: 'UPTOWN', downLabel: 'BROOKLYN', map: 'union', hood: 'Union Sq / East Village' },
-    bushwick: { name: 'Jefferson St', short: 'JEFFERSON', accent: '#8a8f9c', lines: 'L', sides: { up: 'L', down: 'L' }, upLabel: 'MANHATTAN', downLabel: 'CANARSIE', map: 'bushwick', hood: 'Bushwick' },
-    uptownw: { name: '81 St–Museum of Natural History', short: '81 ST', accent: '#3d6fd8', lines: 'C', sides: { up: 'C', down: 'C' }, upLabel: 'UPTOWN', downLabel: 'DOWNTOWN', map: 'uptown', hood: 'Upper West Side' },
-    uptowne: { name: '86 St', short: '86 ST', accent: '#f0c43c', lines: 'Q', sides: { up: 'Q', down: 'Q' }, upLabel: 'UPTOWN', downLabel: 'DOWNTOWN & BKLYN', map: 'uptown', hood: 'Upper East Side / The Met' },
-    coney: { name: 'Coney Island–Stillwell Av', short: 'CONEY ISLAND', accent: '#ee8a2e', lines: 'QF', sides: { up: 'QF', down: '' }, upLabel: 'MANHATTAN', downLabel: '', map: 'coney', hood: 'Coney Island', elevated: true },
-    rockaway: { name: 'Far Rockaway–Mott Av', short: 'FAR ROCKAWAY', accent: '#3d6fd8', lines: 'A', sides: { up: 'A', down: '' }, upLabel: 'MANHATTAN', limbo: true, exitText: 'The exit gate is chained. Through the bars you can smell the ocean. You are so, so far from home.' },
-    jamaica: { name: 'Jamaica–179 St', short: 'JAMAICA 179', accent: '#ee8a2e', lines: 'F', sides: { up: '', down: 'F' }, downLabel: 'MANHATTAN & BKLYN', limbo: true, exitText: 'Gated for the night. A sign points to buses with numbers you have never seen: Q17, Q43, N6. This is deep Queens.' },
-    inwood: { name: 'Inwood–207 St', short: 'INWOOD 207', accent: '#3d6fd8', lines: 'A', sides: { up: '', down: 'A' }, downLabel: 'DOWNTOWN', limbo: true, exitText: 'The top of Manhattan. Past the gate there are hills, actual hills. The exit is closed.' },
-    harlem: { name: '125 St', short: '125 ST', accent: '#3d6fd8', lines: 'AC', sides: { up: 'A', down: 'AC' }, upLabel: 'UPTOWN', downLabel: 'DOWNTOWN', limbo: true, exitText: 'This exit is closed for elevator repair. It has been closed for elevator repair since 2019.' },
-    q96: { name: '96 St', short: '96 ST', accent: '#f0c43c', lines: 'Q', sides: { up: '', down: 'Q' }, downLabel: 'DOWNTOWN & BKLYN', limbo: true, exitText: 'Last stop on the Q. The exit is roped off — a man is power-washing the mosaic at midnight, for reasons.' },
-    canarsie: { name: 'Canarsie–Rockaway Pkwy', short: 'CANARSIE', accent: '#8a8f9c', lines: 'L', sides: { up: 'L', down: '' }, upLabel: 'MANHATTAN', limbo: true, exitText: 'End of the L. The gate is locked. Beyond it: a bus loop, a bagel shop, and a sky much bigger than you expected.' },
+    midtown: { name: '34 St–Penn Station', short: '34 ST-PENN', tag: 'PENN', accent: '#3d6fd8', map: 'midtown', hood: 'Midtown', blocks: [['P', 'C-', 'A-', 'P', 'A+', 'C+', 'P']], signs: { 0: 'UPTOWN LOCAL', 1: 'EXPRESS', 2: 'DOWNTOWN LOCAL' } },
+    herald: { name: '34 St–Herald Sq', short: 'HERALD SQ', accent: '#ee7a1e', map: 'midtown', hood: 'Midtown', blocks: [['P', 'Q-', 'Q+', 'P'], ['F-', 'P', 'W', 'P', 'F+']] },
+    union: { name: '14 St–Union Sq', short: 'UNION SQ', accent: '#3fa652', map: 'union', hood: 'Union Sq / East Village', blocks: [['P', 'Q-', 'Q+', 'P'], ['L-', 'P', 'L+']] },
+    sixth: { name: '14 St (6 Av)', short: '14 ST-6 AV', tag: '6 AV', accent: '#ee7a1e', map: 'union', hood: 'Union Sq / East Village', blocks: [['P', 'F-', 'F+', 'P'], ['L-', 'P', 'L+']] },
+    eighth: { name: '14 St–8 Av', short: '14 ST-8 AV', tag: '8 AV', accent: '#3d6fd8', blocks: [AC2, ['L+', 'P', 'L+']], lab: { L: ['BROOKLYN', 'BROOKLYN'] }, noExit: true, exitText: 'The stairs to 8th Avenue are closed for "station enhancements." A sign promises they will reopen in the fall. It does not say which fall.' },
+    bushwick: { name: 'Jefferson St', short: 'JEFFERSON', accent: '#8a8f9c', map: 'bushwick', hood: 'Bushwick', blocks: [['P', 'L-', 'L+', 'P']], lab: { L: ['MANHATTAN', 'CANARSIE'] } },
+    uptownw: { name: '81 St–Museum of Natural History', short: '81 ST', accent: '#3d6fd8', map: 'uptown', hood: 'Upper West Side', blocks: [['P', 'C-'], ['P', 'C+']], lab: { C: ['UPTOWN', 'DOWNTOWN'] } },
+    uptowne: { name: '86 St', short: '86 ST', accent: '#f0c43c', map: 'uptown', hood: 'Upper East Side / The Met', blocks: [['Q-', 'P', 'Q+']] },
+    coney: { name: 'Coney Island–Stillwell Av', short: 'CONEY ISLAND', tag: 'CONEY IS', accent: '#ee8a2e', map: 'coney', hood: 'Coney Island', elevated: true, blocks: [['Q-', 'P', 'Q-'], ['F-', 'P', 'F-']], lab: { Q: ['MANHATTAN', ''], F: ['MANHATTAN', ''] } },
+    rockaway: { name: 'Far Rockaway–Mott Av', short: 'FAR ROCKAWAY', accent: '#3d6fd8', blocks: [['A-', 'P', 'A-']], lab: { A: ['MANHATTAN', ''] }, limbo: true, exitText: 'The exit gate is chained. Through the bars you can smell the ocean. You are so, so far from home.' },
+    jamaica: { name: 'Jamaica–179 St', short: 'JAMAICA 179', accent: '#ee8a2e', blocks: [['F+', 'P', 'F+']], lab: { F: ['', 'MANHATTAN & BKLYN'] }, limbo: true, exitText: 'Gated for the night. A sign points to buses with numbers you have never seen: Q17, Q43, N6. This is deep Queens.' },
+    inwood: { name: 'Inwood–207 St', short: 'INWOOD 207', accent: '#3d6fd8', blocks: [['A+', 'P', 'A+']], lab: { A: ['', 'DOWNTOWN'] }, limbo: true, exitText: 'The top of Manhattan. Past the gate there are hills, actual hills. The exit is closed.' },
+    wash168: { name: '168 St', short: '168 ST', accent: '#3d6fd8', blocks: [AC2], lab: { A: ['UPTOWN', 'DOWNTOWN'], C: ['UPTOWN', 'DOWNTOWN'] }, limbo: true, exitText: 'Washington Heights. The way out is an elevator, and the elevator is out. A sign apologizes in two languages.' },
+    harlem: { name: '125 St', short: '125 ST', accent: '#3d6fd8', blocks: [AC2], lab: { A: ['UPTOWN', 'DOWNTOWN'], C: ['UPTOWN', 'DOWNTOWN'] }, limbo: true, exitText: 'This exit is closed for elevator repair. It has been closed for elevator repair since 2019.' },
+    q96: { name: '96 St', short: '96 ST', accent: '#f0c43c', blocks: [['Q+', 'P', 'Q+']], lab: { Q: ['', 'DOWNTOWN & BKLYN'] }, limbo: true, exitText: 'Last stop on the Q. The exit is roped off — a man is power-washing the mosaic at midnight, for reasons.' },
+    canarsie: { name: 'Canarsie–Rockaway Pkwy', short: 'CANARSIE', accent: '#8a8f9c', blocks: [['L-', 'P', 'L-']], lab: { L: ['MANHATTAN', ''] }, limbo: true, exitText: 'End of the L. The gate is locked. Beyond it: a bus loop, a bagel shop, and a sky much bigger than you expected.' },
+    euclid: { name: 'Euclid Av', short: 'EUCLID AV', accent: '#3d6fd8', blocks: [['C-', 'P', 'C-']], lab: { C: ['MANHATTAN', ''] }, limbo: true, exitText: 'Last stop on the C, out in East New York. The gate is down. A conductor on her break looks at you with real sympathy.' },
+    astoria: { name: 'Astoria–Ditmars Blvd', short: 'ASTORIA', accent: '#f0c43c', elevated: true, blocks: [['Q+', 'P', 'Q+']], lab: { Q: ['', 'MANHATTAN'] }, limbo: true, exitText: 'The stairs down are chained. Below, Astoria smells like grilled octopus and you cannot reach any of it.' },
   });
   Sub.stationName = (id) => (ST[id] ? ST[id].name : id);
-  const BASE = { A: ['inwood', 'harlem', 'midtown', 'rockaway'], C: ['harlem', 'uptownw', 'midtown'], F: ['jamaica', 'midtown', 'union', 'coney'], Q: ['q96', 'uptowne', 'midtown', 'union', 'coney'], L: ['union', 'bushwick', 'canarsie'] };
+  // The lines, trimmed to the stops that matter here. A is express (it skips 81 St); the F runs down 6 Av
+  // and never touches Union Sq; the L runs crosstown under 14 St.
+  const BASE = { A: ['inwood', 'wash168', 'harlem', 'midtown', 'eighth', 'rockaway'], C: ['wash168', 'harlem', 'uptownw', 'midtown', 'eighth', 'euclid'], F: ['jamaica', 'herald', 'sixth', 'coney'], Q: ['q96', 'uptowne', 'herald', 'union', 'coney'], L: ['eighth', 'sixth', 'union', 'bushwick', 'canarsie'] };
   Sub.BASE = BASE;
-  const SEG = { 'midtown|union': 7, 'union|bushwick': 14, 'bushwick|canarsie': 12, 'uptownw|midtown': 8, 'harlem|uptownw': 6, 'inwood|harlem': 9, 'harlem|midtown': 9, 'uptowne|midtown': 9, 'q96|uptowne': 3, 'jamaica|midtown': 28, 'midtown|rockaway': 48, 'union|coney': 36, 'midtown|coney': 42 };
+  const SEG = { 'herald|union': 5, 'herald|sixth': 4, 'eighth|sixth': 2, 'sixth|union': 2, 'union|bushwick': 14, 'bushwick|canarsie': 12, 'uptownw|midtown': 8, 'harlem|uptownw': 6, 'wash168|harlem': 6, 'inwood|wash168': 6, 'harlem|midtown': 9, 'midtown|eighth': 3, 'eighth|rockaway': 50, 'eighth|euclid': 30, 'uptowne|herald': 10, 'q96|uptowne': 3, 'jamaica|herald': 30, 'astoria|herald': 18, 'sixth|coney': 40, 'union|coney': 36, 'sixth|rockaway': 52, 'eighth|coney': 40 };
   const segMins = (a, b) => SEG[a + '|' + b] || SEG[b + '|' + a] || 12;
 
   // ---------- service changes ----------
@@ -31,8 +42,8 @@
     const S = G.S, h = S.t / 60, dow = T.dow(S.day), cur = G.Weather.current(), ch = {};
     if (h >= 23) { ch.noC = 1; ch.Aloc = 1; }
     const r = G.hash(S.day, 11, 5);
-    if (dow >= 5) { const k = S.day === 5 ? null : S.day === 6 ? 'Qexp' : G.pick(['Lbus', 'QviaF', 'Qexp', null, 'FasA'], r); if (k) ch[k] = 1; }
-    else if (h >= 22) { const k = S.day < 3 ? null : S.day <= 4 ? 'FasA' : G.pick(['FasA', 'FasA', 'Qexp', null, 'QviaF'], r); if (k) ch[k] = 1; }
+    if (dow >= 5) { const k = S.day === 5 ? null : S.day === 6 ? 'Cexp' : G.pick(['Lbus', 'QviaN', 'Cexp', null, 'FasA'], r); if (k) ch[k] = 1; }
+    else if (h >= 22) { const k = S.day < 3 ? null : S.day <= 4 ? 'FasA' : G.pick(['FasA', 'FasA', 'Cexp', null, 'QviaN'], r); if (k) ch[k] = 1; }
     if (cur === 'blizzard') ch.shutdown = 1;
     if (S.snow >= 2 || cur === 'snow') ch.coneyOut = 1;
     if (cur === 'storm') { ch.Lbus = 1; ch.flood = 1; }
@@ -42,10 +53,10 @@
   Sub.notices = function (ch) {
     ch = ch || Sub.service(); const b = UI.bullet, out = [];
     if (ch.shutdown) out.push('<b>ALL LINES SUSPENDED</b> until the storm passes. We apologize for the inconvenience. (We do not.)');
-    if (ch.FasA) out.push(b('F') + ' Downtown F trains run <b>via the ' + b('A') + ' line</b> from 34 St to <b>Far Rockaway</b>. Uptown F trains run via the C line to 125 St. For Union Sq & Brooklyn, take the ' + b('Q') + '.');
-    if (ch.QviaF) out.push(b('Q') + ' Uptown Q trains run <b>via the ' + b('F') + ' line to Jamaica</b>. For 86 St & the Met, take the ' + b('C') + ' to 81 St and walk across the park.');
-    if (ch.Qexp) out.push(b('Q') + ' Q trains run <b>express</b>, skipping <b>Union Sq</b>. For Union Sq, take the ' + b('F') + '.');
-    if (ch.Lbus) out.push(b('L') + ' <b>No trains</b> between Union Sq and Jefferson St' + (ch.flood ? ' due to flooding' : ' — weekend track work') + '. Free <b>shuttle buses</b> run instead. Allow 40 extra minutes.');
+    if (ch.FasA) out.push(b('F') + ' Downtown F trains run <b>via the ' + b('A') + ' line</b> after 14 St, to <b>Far Rockaway</b>. No F service to Coney Island — take the ' + b('Q') + '. Uptown F trains from Coney Island run via the ' + b('A') + ' to 168 St.');
+    if (ch.QviaN) out.push(b('Q') + ' Uptown Q trains run <b>via the N line to Astoria</b>. For 86 St & the Met, take the ' + b('C') + ' from Penn Station to 81 St and walk across the park.');
+    if (ch.Cexp) out.push(b('C') + ' Uptown C trains run <b>express</b> from 34 St to 125 St, skipping <b>81 St</b>. For 81 St, ride to 125 St and take a downtown ' + b('C') + ' back.');
+    if (ch.Lbus) out.push(b('L') + ' <b>No trains</b> between 8 Av and Jefferson St' + (ch.flood ? ' due to flooding' : ' — weekend track work') + '. Free <b>shuttle buses</b> run between Union Sq and Jefferson St. Allow 40 extra minutes.');
     if (ch.noC) out.push(b('C') + ' No C trains late nights. Take the ' + b('A') + ', making all local stops.');
     if (ch.coneyOut) out.push(b('Q') + b('F') + ' No service to <b>Coney Island</b>: snow on the tracks.');
     if (!out.length) out.push('Good service on all lines. (Enjoy it. Take a photo.)');
@@ -55,11 +66,11 @@
     if (ch.shutdown) return null;
     let r = BASE[line].slice();
     if (line === 'C' && ch.noC) return null;
-    if (line === 'A' && ch.Aloc) r = ['inwood', 'harlem', 'uptownw', 'midtown', 'rockaway'];
+    if (line === 'A' && ch.Aloc) r = ['inwood', 'wash168', 'harlem', 'uptownw', 'midtown', 'eighth', 'rockaway'];
     if (line === 'L' && ch.Lbus) return null;
-    if (line === 'F' && ch.FasA) r = dir > 0 ? ['jamaica', 'midtown', 'rockaway'] : ['harlem', 'uptownw', 'midtown', 'union', 'coney'];
-    if (line === 'Q' && ch.QviaF && dir < 0) r = ['jamaica', 'midtown', 'union', 'coney'];
-    if (line === 'Q' && ch.Qexp) r = r.filter((s) => s !== 'union');
+    if (line === 'F' && ch.FasA) r = dir > 0 ? ['jamaica', 'herald', 'sixth', 'rockaway'] : ['wash168', 'harlem', 'midtown', 'eighth', 'coney'];
+    if (line === 'Q' && ch.QviaN && dir < 0) r = ['astoria', 'herald', 'union', 'coney'];
+    if (line === 'C' && ch.Cexp && dir < 0) r = r.filter((s) => s !== 'uptownw');
     if (ch.coneyOut) r = r.filter((s) => s !== 'coney');
     return r;
   }
@@ -88,16 +99,15 @@
     return out;
   }
   const known = (id) => !!G.S.sub.known[id];
-  const destName = (id) => ({ rockaway: 'Far Rockaway', jamaica: 'Jamaica', inwood: 'Inwood', harlem: '125 St', q96: '96 St', canarsie: 'Canarsie', coney: 'Coney Island', midtown: '34 St', union: 'Union Sq', uptownw: '81 St', uptowne: '86 St', bushwick: 'Jefferson St' }[id] || id);
+  const destName = (id) => ({ rockaway: 'Far Rockaway', jamaica: 'Jamaica', inwood: 'Inwood', harlem: '125 St', q96: '96 St', canarsie: 'Canarsie', coney: 'Coney Island', midtown: '34 St–Penn', herald: 'Herald Sq', union: 'Union Sq', sixth: '14 St', eighth: '8 Av', uptownw: '81 St', uptowne: '86 St', bushwick: 'Jefferson St', wash168: '168 St', euclid: 'Euclid Av', astoria: 'Astoria' }[id] || id);
 
   // ---------- station scene ----------
   let st = null, ride = null;
   const DOCK_X = (8 * 16 + 38 * 16) / 2 + 4, TRAIN_LEN = 448;
   class Train extends G.Ent {
-    constructor(arr, side, quick) {
+    constructor(arr, tk, quick) {
       super(0, 0);
-      this.arr = arr; this.side = side;
-      const M = game.map, tk = side === 'top' ? M.trackTop : M.trackBot;
+      this.arr = arr; this.tk = tk; const side = tk.kind;
       const cv = Art.train(arr.line, LINES[arr.line], TRAIN_LEN);
       this.spr = new R.Sprite(cv, TRAIN_LEN, 44, { zb: side === 'top' ? -0.02 : 0.02 });
       this.yy = tk.y + 44; this.dirx = arr.dir < 0 ? -1 : 1; // uptown trains run right-to-left
@@ -119,17 +129,27 @@
       } else {
         const k = this.t / 2.6; this.x = DOCK_X + this.dirx * 700 * k * k;
         if (this.t === dt) G.Audio.sfx('train');
-        if (k >= 1) { if (st && st.train[this.side] === this) st.train[this.side] = null; this.remove(); return; }
+        if (k >= 1) { if (st && st.train[this.tk.id] === this) st.train[this.tk.id] = null; this.remove(); return; }
       }
       this.sync();
       if (st && this.state !== 'out') R.lights.push({ x: this.x + this.dirx * (TRAIN_LEN / 2), y: this.y - 14, r: 40, col: [1, 0.95, 0.7], i: 0.5 });
     }
   }
+  // which track a train uses here: its own line's, or the line it is running as (late-night A on the local, a rerouted F)
+  function tracksFor(M, line, dir, via) {
+    const T = M.tracks || []; let c = [];
+    if (via) c = T.filter((t) => t.line === via && t.dir === dir);
+    if (!c.length) c = T.filter((t) => t.line === line && t.dir === dir);
+    if (!c.length) c = T.filter((t) => t.line === line);
+    if (!c.length) c = T.filter((t) => t.dir === dir);
+    return c.length ? c : T.slice(0, 1);
+  }
+  function viaLine(line, dir, ch) { return line === 'A' && ch.Aloc ? 'C' : line === 'F' && ch.FasA && dir < 0 ? 'A' : null; }
   function schedule(station, line, dir, after) {
     const ch = Sub.service(), stops = routeFrom(line, station, dir, ch);
     if (!stops) return null;
     const hw = headway();
-    return { line, dir, stops, t: after + hw * (0.75 + Math.random() * 0.5), dest: destName(stops[stops.length - 1]), re: isReroute(line, dir, stops) };
+    return { line, dir, stops, via: viaLine(line, dir, ch), t: after + hw * (0.75 + Math.random() * 0.5), dest: destName(stops[stops.length - 1]), re: isReroute(line, dir, stops) };
   }
   function buildArrivals() {
     const S = G.S; st.arr = [];
@@ -145,31 +165,33 @@
     }
     st.arr.sort((a, b) => a.t - b.t);
   }
+  const trainOf = (a) => { if (!st) return null; for (const k in st.train) { const tr = st.train[k]; if (tr && tr.arr === a) return tr; } return null; };
   function boardText() {
     const el = UI.$('board'); if (!st) { el.classList.add('hidden'); return; }
-    const S = G.S, ch = Sub.service();
+    const S = G.S, ch = Sub.service(), M = game.map, p = game.player;
+    const P = M.platAt ? M.platAt(Math.floor((p.y - 2) / 16)) : null;
+    const row = (a) => { const tr = trainOf(a), m = Math.max(0, Math.round(a.t - S.t)); return '<div class="row">' + UI.bullet(a.line) + '<span style="flex:1">' + UI.esc(a.dest) + '</span><span>' + (tr ? (tr.docked ? 'BOARD' : 'ARR') : a.delay ? 'DELAY' : m + ' min') + '</span></div>'; };
+    const onTrack = (a, t) => tracksFor(M, a.line, a.dir, a.via).some((x) => x.id === t.id);
     let h = '';
-    const stn = ST[st.id];
-    for (const dir of [-1, 1]) {
-      const lab = dir < 0 ? stn.upLabel : stn.downLabel;
-      const list = st.arr.filter((a) => a.dir === dir).slice(0, 2);
-      if (!lab && !list.length) continue;
-      h += '<div class="hd">' + (dir < 0 ? '▲ ' : '▼ ') + (lab || '') + '</div>';
-      if (!list.length) h += '<div class="row"><span>' + (ch.shutdown ? 'NO SERVICE' : 'NO TRAINS') + '</span></div>';
-      for (const a of list) {
-        const tr = st.train[dir < 0 ? 'top' : 'bot'];
-        const m = Math.max(0, Math.round(a.t - S.t));
-        const here = tr && tr.arr === a;
-        h += '<div class="row">' + UI.bullet(a.line) + '<span style="flex:1">' + UI.esc(a.dest) + '</span><span>' + (here ? (tr.docked ? 'BOARD' : 'ARR') : a.delay ? 'DELAY' : m + ' min') + '</span></div>';
+    if (P) {
+      // on a platform: what stops at this platform's tracks
+      const done = {};
+      for (const id of P.tracks) {
+        const t = M.tracks.find((x) => x.id === id), key = t.line + t.dir;
+        if (done[key]) continue; done[key] = 1; // a terminal's two tracks share one list
+        const list = st.arr.filter((a) => onTrack(a, t)).slice(0, 2);
+        h += '<div class="hd">' + (t.dir < 0 ? '▲ ' : '▼ ') + (t.lab || 'TRAINS') + '</div>';
+        if (!list.length) h += '<div class="row"><span>' + (ch.shutdown ? 'NO SERVICE' : 'NO TRAINS') + '</span></div>';
+        list.forEach((a) => (h += row(a)));
       }
-    }
+    } else { el.classList.add('hidden'); return; } // on the mezzanine the hanging signs do the talking; countdown clocks are on the platforms
     if (h !== st.boardHTML) { el.innerHTML = h; st.boardHTML = h; }
     el.classList.remove('hidden');
   }
   const WAIT_LINES = ['*staring down the tunnel, as if that helps*', 'If you see the train lights, do NOT tell me. I\'ve been hurt before.', 'Seven minutes, it says. It\'s said seven minutes for ten minutes.', '...', '*is reading over your shoulder, a little*', 'Is this the uptown side? I can never — never mind.', 'I\'ve seen that rat before. That\'s Gerald.'];
   function enterStation(M) {
     const S = G.S;
-    st = { id: M.param, M, arr: [], train: { top: null, bot: null }, boardHTML: '', t: 0 };
+    st = { id: M.param, M, arr: [], train: {}, boardHTML: '', t: 0 };
     S.sub.known[M.param] = true;
     buildArrivals(); boardText();
     // people waiting
@@ -197,7 +219,7 @@
     // track rats / the legend
     if (Math.random() < 0.5) { const tr = M.npcSpots.rat; G.addEnt(new G.World.Scurry(tr.x * 16, tr.y * 16 + 10, Math.random() < 0.5 ? -1 : 1, 'rat')); }
     if (!S.moments.pizzarat && S.day >= 2 && Math.random() < 0.12 && !ST[M.param].limbo) {
-      const e = new G.World.Scurry(34 * 16, 8 * 16 + 8, -1, 'pizzarat'); G.addEnt(e);
+      const e = new G.World.Scurry(M.npcSpots.pizza.x * 16, M.npcSpots.pizza.y * 16 + 8, -1, 'pizzarat'); G.addEnt(e);
       setTimeout(() => { if (st && !e.dead) { G.Events.moment('pizzarat'); } }, 2500);
     }
     if (ST[M.param].limbo) {
@@ -205,7 +227,7 @@
       setTimeout(() => G.runSoon(async () => {
         if (!st) return;
         await G.narr(G.pick(['The train pulls out and the platform goes quiet. A sign says ' + ST[M.param].name.toUpperCase() + '. You have never heard of it.', 'This is not your stop. This is not anyone\'s stop. ' + ST[M.param].name + '. A fluorescent light buzzes.']));
-        await G.narr('Okay. Don\'t panic. Check the board and take a train back the other way. (Or call a car from your phone, if you can stomach the price.)');
+        await G.narr('Okay. Don\'t panic. Check the board, find the platform going back the other way, and take it. (Or call a car from your phone, if you can stomach the price.)');
         G.Events.moment('wrongtrain');
       }), 900);
     }
@@ -222,17 +244,17 @@
     for (const a of st.arr) {
       if (a.spawned) continue;
       if (a.t - S.t <= 1.3) {
-        const side = a.dir < 0 ? 'top' : 'bot';
-        if (st.train[side]) { a.t += 1.5; continue; }
+        const tk = tracksFor(M, a.line, a.dir, a.via).find((t) => !st.train[t.id]);
+        if (!tk) { a.t += 1.5; continue; }
         if (!a.delayed && Math.random() < (S.snow ? 0.3 : 0.1) && S.sub.rides > 0) { a.delayed = true; a.delay = true; a.t += 4 + Math.random() * 8; continue; }
         a.spawned = true; a.delay = false;
-        const tr = new Train(a, side); st.train[side] = tr; G.addEnt(tr);
+        const tr = new Train(a, tk); st.train[tk.id] = tr; G.addEnt(tr);
         const nx = schedule(st.id, a.line, a.dir, Math.max(a.t, ...st.arr.filter((b) => b.line === a.line && b.dir === a.dir).map((b) => b.t)));
         if (nx) { st.arr.push(nx); }
       }
     }
     // drop departed
-    st.arr = st.arr.filter((a) => !a.spawned || (st.train.top && st.train.top.arr === a) || (st.train.bot && st.train.bot.arr === a));
+    st.arr = st.arr.filter((a) => !a.spawned || trainOf(a));
     st.arr.sort((a, b) => a.t - b.t);
     if (((st.t * 2) | 0) !== (((st.t - dt) * 2) | 0)) boardText();
     // boarding by walking into a docked train
@@ -241,11 +263,10 @@
   }
   function boardable() {
     if (!st) return null;
-    const p = game.player, M = game.map, ty = Math.floor((p.y - 2) / 16);
-    for (const side of ['top', 'bot']) {
-      const tr = st.train[side]; if (!tr || !tr.docked || tr.noBoard) continue;
-      const edge = side === 'top' ? M.trackTop.edge : M.trackBot.edge;
-      if (ty === edge && Math.abs(p.x - tr.x) < TRAIN_LEN / 2 - 6) return tr;
+    const p = game.player, ty = Math.floor((p.y - 2) / 16);
+    for (const k in st.train) {
+      const tr = st.train[k]; if (!tr || !tr.docked || tr.noBoard) continue;
+      if (ty === tr.tk.edge && Math.abs(p.x - tr.x) < TRAIN_LEN / 2 - 6) return tr;
     }
     return null;
   }
@@ -253,16 +274,15 @@
   game.tapHook = function (wx, wy) {
     if (!st || ride) return false;
     const M = game.map, p = game.player;
-    for (const side of ['top', 'bot']) {
-      const tr = st.train[side]; if (!tr || !tr.docked || tr.noBoard) continue;
-      const tk = side === 'top' ? M.trackTop : M.trackBot;
+    for (const k in st.train) {
+      const tr = st.train[k]; if (!tr || !tr.docked || tr.noBoard) continue;
+      const tk = tr.tk;
       if (wy < tk.y - 4 || wy > tk.y + 52 || Math.abs(wx - tr.x) > TRAIN_LEN / 2) continue;
-      if (p.x < 8 * 16) { UI.toast('Tap in at the turnstile first.'); return true; }
       const lo = Math.ceil((tr.x - TRAIN_LEN / 2 + 8) / 16), hi = Math.floor((tr.x + TRAIN_LEN / 2 - 8) / 16) - 1;
       let tx = G.clamp(Math.floor(wx / 16), Math.max(lo, 9), Math.min(hi, M.w - 2));
-      for (let k = 0; k < 6 && M.isSolid(tx, tk.edge); k++) tx += tx < p.x / 16 ? 1 : -1;
+      for (let j = 0; j < 6 && M.isSolid(tx, tk.edge); j++) tx += tx < p.x / 16 ? 1 : -1;
       const path = G.tilePath(Math.floor(p.x / 16), Math.floor((p.y - 3) / 16), (x, y) => x === tx && y === tk.edge);
-      if (!path) return true;
+      if (!path) { UI.toast(p.y < 10 * 16 && p.x < 8 * 16 ? 'Tap in at the turnstile first.' : 'That train is at another platform — take the stairs.'); return true; }
       G.autoWalk(path, () => { const t2 = boardable(); if (t2) Sub.board(t2); else UI.toast('Missed it. Stand clear of the closing doors.'); });
       return true;
     }
@@ -291,6 +311,7 @@
       return;
     }
     G.money(-FARE, false); S.sub.week++; G.Audio.sfx('swipe'); through(1);
+    if (!S.flags.mezzTip && game.map.plats && game.map.plats.length > 1) { S.flags.mezzTip = 1; UI.toast('Each platform has its own stairs. <b>Read the signs</b> over them — line and direction — before you head down.', 'metrocard'); }
     if (S.sub.week === 12) { UI.toast('OMNY fare cap reached — free rides until Monday!', 'metrocard'); G.Events.moment('farecap'); }
   };
   async function hop(through) {
@@ -414,7 +435,7 @@
     announce(msg);
     if (first) G.Audio.sfx('ding');
     G.Audio.sfx('train');
-    if (ride.line === 'Q' && ((from === 'midtown' && to === 'coney') || (from === 'coney' && to === 'midtown'))) { UI.toast('This Q is running EXPRESS. Union Sq is going to slide right past the window.', null, 'bad'); G.Events.moment('express'); }
+    if (from === 'midtown' && to === 'harlem') { UI.toast('This ' + ride.line + ' is running EXPRESS. 81 St is going to slide right past the window. Next stop: 125 St.', null, 'bad'); G.Events.moment('express'); }
     // pick an event for this segment
     ride.seg.ev = pickEvent(mins);
   }
@@ -534,21 +555,22 @@
     ride.riders.forEach((r) => { if (Math.random() < (last ? 1 : 0.3)) { const d = G.pick(G.Maps.CAR_DOORS); r.sitting = false; r.goto(d * 16 + 8, 6 * 16 + 14, 70).then(() => r.remove()); } });
     if (!last && !ride.empty) { const n = G.irand(0, 3); for (let i = 0; i < n; i++) { const d = G.pick(G.Maps.CAR_DOORS); const e = addRider(M, { x: d, y: 6 }, false); e.goto(G.irand(2, 19) * 16 + 8, G.irand(3, 4) * 16 + 10, 50); } }
     // express skip notice
-    if (G.S.quest === 'q_train' && id !== 'union' && !ride.stops.includes('union')) UI.toast('This is not Union Sq. Get off and take a train back.', null, 'bad');
+    if (G.S.quest === 'q_train' && !['union', 'sixth', 'eighth'].includes(id) && !ride.stops.some((s) => ['union', 'sixth', 'eighth'].includes(s))) UI.toast('This train is not going to 14 St. Get off and take one back.', null, 'bad');
   }
   function exitCar() {
     if (!ride || game.busy) return;
     const S = G.S, id = ride.cur, r = ride;
     game.busy++;
     S.sub.rides++; S.sub.skill = Math.min(1, S.sub.skill + 0.045); S.cred += 0.4;
-    const side = r.dir < 0 ? 'top' : 'bot';
     const px = G.clamp(DOCK_X - TRAIN_LEN / 2 + 30 + (game.player.x / (22 * 16)) * (TRAIN_LEN - 60), 9 * 16, 36 * 16);
     UI.fade(true, 160).then(() => {
       const wasRe = r.re, asleep = r.asleep, missed = r.missed;
       ride = null; rideHud(); game.camOff = null; game.timeStop = 0; game.onStand = null; game.onTile = null;
       G.Audio.amb(null);
-      G.loadMap('station:' + id, { x: px, y: (side === 'top' ? 6 : 9) * 16 + 12 }, { dir: side === 'top' ? 'down' : 'up' });
-      if (st) { const more = r.stops.slice(r.idx + 1); const tr = new Train({ line: r.line, dir: r.dir, stops: more, dest: more.length ? destName(more[more.length - 1]) : '' }, side, true); if (!more.length) tr.dwell = 5; st.train[side] = tr; G.addEnt(tr); tr.noBoard = true; }
+      G.loadMap('station:' + id, 'stairs');
+      const t2 = tracksFor(game.map, r.line, r.dir, viaLine(r.line, r.dir, Sub.service()))[0], pl = game.player;
+      pl.x = px; pl.y = t2.edge * 16 + 12; pl.face(t2.kind === 'top' ? 'down' : 'up'); pl.sync(); game.lastTile = Math.floor(pl.x / 16) + ',' + t2.edge; R.cam.x = pl.x; R.cam.y = pl.y - 8;
+      if (st) { const more = r.stops.slice(r.idx + 1); const tr = new Train({ line: r.line, dir: r.dir, stops: more, dest: more.length ? destName(more[more.length - 1]) : '' }, t2, true); if (!more.length) tr.dwell = 5; st.train[t2.id] = tr; G.addEnt(tr); tr.noBoard = true; }
       game.busy--;
       UI.fade(false, 160);
       G.save();
@@ -626,7 +648,8 @@
     }
   });
   Sub.abort = function () { if (ride) { ride = null; rideHud(); game.camOff = null; game.timeStop = 0; game.onStand = null; G.Audio.amb(null); } st = null; UI.$('board').classList.add('hidden'); };
-  Sub.debug = () => ({ st: st && st.id, top: st && st.train.top && { docked: st.train.top.docked, line: st.train.top.arr.line }, bot: st && st.train.bot && { docked: st.train.bot.docked, line: st.train.bot.arr.line }, ride: ride && { state: ride.state, at: ride.stops[ride.idx], idx: ride.idx, stops: ride.stops, line: ride.line } });
+  Sub.debug = () => ({ st: st && st.id, trains: st ? Object.keys(st.train).filter((k) => st.train[k]).map((k) => ({ id: k, line: st.train[k].arr.line, dir: st.train[k].arr.dir, dest: st.train[k].arr.dest, docked: st.train[k].docked, edge: st.train[k].tk.edge, x: st.train[k].x })) : [], ride: ride && { state: ride.state, at: ride.stops[ride.idx], idx: ride.idx, stops: ride.stops, line: ride.line } });
+  Sub.debugTrack = (line, dir) => { const M = game.map, t = M.tracks && M.tracks.find((t) => t.line === line && t.dir === dir && st && st.train[t.id] && st.train[t.id].docked && !st.train[t.id].noBoard) || (M.tracks && M.tracks.find((t) => t.line === line && t.dir === dir)); if (!t) return null; const tr = st && st.train[t.id]; return { id: t.id, edge: t.edge, y: t.y, plat: t.plat, docked: !!(tr && tr.docked && !tr.noBoard), line: tr ? tr.arr.line : null, dest: tr ? tr.arr.dest : null }; };
   Sub.riding = () => !!ride;
   Sub.inStation = () => (st ? st.id : null);
 
@@ -657,17 +680,20 @@
   };
 
   // ---------- schematic map ----------
-  const POS = { inwood: [26, 10], harlem: [40, 34], uptownw: [40, 62], q96: [96, 36], uptowne: [96, 58], midtown: [56, 96], jamaica: [150, 70], union: [72, 126], bushwick: [118, 134], canarsie: [150, 160], coney: [62, 196], rockaway: [150, 196] };
+  const POS = { inwood: [22, 8], wash168: [30, 22], harlem: [36, 38], uptownw: [36, 62], midtown: [36, 98], eighth: [36, 126], herald: [66, 98], sixth: [66, 126], union: [92, 126], q96: [96, 36], uptowne: [96, 58], jamaica: [154, 66], astoria: [132, 46], bushwick: [126, 138], canarsie: [156, 160], euclid: [128, 174], coney: [66, 198], rockaway: [156, 198] };
+  // label placement: [dx, dy, align]
+  const LBL = { inwood: [6, 2, 'left'], wash168: [6, 2, 'left'], harlem: [6, 2, 'left'], uptownw: [6, 2, 'left'], midtown: [-5, -4, 'right'], herald: [6, -3, 'left'], eighth: [-1, 12, 'center'], sixth: [0, 12, 'center'], union: [5, -5, 'left'], q96: [6, -1, 'left'], uptowne: [6, 5, 'left'], jamaica: [0, -6, 'center'], astoria: [0, -6, 'center'], bushwick: [5, -4, 'left'], canarsie: [0, 12, 'center'], euclid: [-6, 2, 'right'], coney: [-6, 2, 'right'], rockaway: [0, -6, 'center'] };
   Sub.drawMap = function (cv) {
     const S = G.S, c = cv.getContext('2d'), sc = cv.width / 176;
     c.setTransform(sc, 0, 0, sc, 0, 0); c.imageSmoothingEnabled = false;
     c.fillStyle = '#e8e4d4'; c.fillRect(0, 0, 176, 212);
-    c.fillStyle = '#a8d0e8'; c.fillRect(0, 0, 14, 212); c.fillRect(96, 100, 12, 60); c.fillRect(0, 186, 176, 26); c.fillRect(108, 84, 12, 30);
-    c.fillStyle = '#e8e4d4'; c.fillRect(40, 186, 60, 14); c.fillRect(130, 186, 40, 14);
-    c.fillStyle = '#a8cf8a'; c.fillRect(52, 40, 34, 44);
-    c.font = '5px monospace'; c.fillStyle = '#7a9a6a'; c.fillText('PARK', 60, 64);
+    c.fillStyle = '#a8d0e8'; c.fillRect(0, 0, 12, 212); c.fillRect(102, 104, 12, 60); c.fillRect(0, 188, 176, 24); c.fillRect(112, 60, 10, 54);
+    c.fillStyle = '#e8e4d4'; c.fillRect(44, 188, 44, 14); c.fillRect(138, 188, 34, 14);
+    c.fillStyle = '#a8cf8a'; c.fillRect(48, 40, 36, 44);
+    c.font = '5px monospace'; c.fillStyle = '#7a9a6a'; c.fillText('PARK', 60, 76);
     const ch = Sub.service();
-    const off = { A: [-2, 0], C: [1, 0], F: [2, 2], Q: [-1, -2], L: [0, 2] };
+    const off = { A: [-2, 0], C: [1, 0], F: [1, 1], Q: [-1, -1], L: [0, 2] };
+    if (known('astoria')) { c.strokeStyle = '#b8b4a8'; c.lineWidth = 2; c.setLineDash([3, 2]); c.beginPath(); c.moveTo(POS.herald[0], POS.herald[1]); c.lineTo(POS.astoria[0], POS.astoria[1]); c.stroke(); c.setLineDash([]); }
     for (const l in BASE) {
       const r = BASE[l]; c.strokeStyle = LINES[l]; c.lineWidth = 3; c.lineJoin = 'round'; c.beginPath();
       r.forEach((s, i) => { const [x, y] = POS[s]; if (i) c.lineTo(x + off[l][0], y + off[l][1]); else c.moveTo(x + off[l][0], y + off[l][1]); });
@@ -676,13 +702,13 @@
     const here = game.map.key === 'station' ? game.map.param : null;
     const hereMap = game.map.outdoor ? game.map.key : G.Data.APTS[game.map.key] ? G.Data.APTS[game.map.key].outdoor : null;
     for (const s in POS) {
+      if (s === 'astoria' && !known(s)) continue;
       const [x, y] = POS[s], k = known(s);
       c.fillStyle = '#1b1726'; c.fillRect(x - 3, y - 3, 7, 7); c.fillStyle = ST[s].limbo ? '#b8b4a8' : '#fff'; c.fillRect(x - 2, y - 2, 5, 5);
       if (here === s || (!here && ST[s].map && ST[s].map === hereMap) || (!here && !hereMap && ST[s].map === G.S.map)) { c.fillStyle = '#d8473d'; c.fillRect(x - 1, y - 1, 3, 3); }
       c.fillStyle = '#1b1726'; c.font = 'bold 6px monospace';
-      const nm = k ? ST[s].short : '???';
-      const right = x < 100; c.textAlign = right ? 'left' : 'right';
-      c.fillText(nm, right ? x + 6 : x - 6, y + (s === 'q96' ? -1 : s === 'uptowne' ? 5 : 2));
+      const nm = k ? ST[s].tag || ST[s].short : '???', lb = LBL[s] || [6, 2, 'left'];
+      c.textAlign = lb[2]; c.fillText(nm, x + lb[0], y + lb[1]);
     }
     c.textAlign = 'left';
   };

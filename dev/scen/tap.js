@@ -10,16 +10,16 @@ module.exports = async (H) => {
   await H.wait(800); await where('after intro (tap-advance):');
   await tapTile(8, 10); await idle(); await H.wait(1200); await where('tap exit door:');
   await H.ev(() => { G.S.sub.rides = 0; });
-  await H.tp('station:midtown', 'stairs'); await H.wait(700);
+  await H.tp('station:herald', 'stairs'); await H.wait(700);
   await tapTile(7, 7); await idle(); await H.wait(400);
   for (let i = 0; i < 4; i++) { if (await H.text()) { await pg.touchscreen.tap(190, 300); await H.wait(300); } }
   await where('tap turnstile:');
   // walk along the platform edge with a train docked: must NOT board
-  const info = await H.ev(() => ({ bot: G.game.map.trackBot.edge, by: G.game.map.trackBot.y }));
-  for (let i = 0; i < 150; i++) { const r = await H.ev(() => G.Subway.debug()); if (r.bot && r.bot.docked) break; await H.wait(300); }
-  await H.at(18, info.bot, 'down'); await H.key('ArrowDown', 500); await H.key('ArrowRight', 400); await where('pushed into docked train (should still be station):');
-  for (let i = 0; i < 200; i++) { const r = await H.ev(() => G.Subway.debug()); if (r.bot && r.bot.docked && r.bot.line === 'Q') break; await H.wait(300); }
-  await H.at(12, 7); await H.wait(100);
+  const info = await H.ev(() => { const t = G.Subway.debugTrack('Q', 1); return { bot: t.edge, by: t.y }; });
+  for (let i = 0; i < 150; i++) { const r = await H.ev(() => G.Subway.debugTrack('Q', 1)); if (r && r.docked) break; await H.wait(300); }
+  await H.at(18, info.bot, 'up'); await H.key('ArrowUp', 500); await H.key('ArrowRight', 400); await where('pushed into docked train (should still be station):');
+  for (let i = 0; i < 200; i++) { const r = await H.ev(() => G.Subway.debugTrack('Q', 1)); if (r && r.docked) break; await H.wait(300); }
+  await H.at(13, info.bot + 2); await H.wait(100);
   const sc = await H.ev((by) => { const r = G.R.canvas.getBoundingClientRect(); return { x: r.left + (G.game.player.x + 40 - G.R.cam.rx + G.R.W / 2) * G.R.ps, y: r.top + (by + 24 - G.R.cam.ry + G.R.H / 2) * G.R.ps }; }, info.by);
   await pg.touchscreen.tap(sc.x, sc.y); await idle(); await H.wait(1800); await where('tap train:');
   await H.shot('tp_car'); console.log('PA:', await H.ev(() => (document.querySelector('#ride .top') || {}).innerText));
