@@ -15,7 +15,7 @@ module.exports = async (H) => {
     if (i === 20) await H.shot('r_wait');
   }
   await H.shot('r_docked');
-  await H.key('ArrowDown', 200); await H.wait(1500); await H.advLog(10);
+  await H.key('z', 80); await H.wait(1500); await H.advLog(10);
   console.log(await H.state());
   await H.shot('r_car');
   for (let i = 0; i < 60; i++) {

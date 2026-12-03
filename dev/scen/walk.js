@@ -10,7 +10,7 @@ module.exports = async (H) => {
   const info = await H.ev(() => ({ bot: G.game.map.trackBot.edge }));
   await H.walkTo(20, info.bot); await where('platform edge:');
   for (let i = 0; i < 120; i++) { const r = await H.ev(() => G.Subway.debug()); if (r.bot && r.bot.docked && r.bot.line === 'Q') break; await H.wait(400); }
-  await H.key('ArrowDown', 300); await H.wait(1500); await H.adv(6); await where('in car:');
+  await H.key('z', 80); await H.wait(1500); await H.adv(6); await where('in car:');
   // sit down?
   const d = JSON.parse(await H.dump()); console.log(JSON.stringify(d.objs), d.w, d.h);
   for (let i = 0; i < 70; i++) { await H.wait(800); const r = await H.ev(() => G.Subway.debug()); if (await H.text()) await H.key('z'); if (r.ride && r.ride.state === 'doors' && r.ride.at === 'union') break; }

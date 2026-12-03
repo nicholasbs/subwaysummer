@@ -183,7 +183,7 @@
     cityGrid(M, { streets: [{ y: 12, h: 3, name: 'JEFFERSON' }, { y: 30, h: 3, name: 'TROUTMAN' }], avenues: [{ x: 22, w: 3, name: 'WYCKOFF' }] });
     M.amb = { peds: 7, flavors: ['hip', 'hip', null, null], cars: 0.45, taxi: 0.1, pigeons: 4, rats: 2 };
     const home = ctx.home === 'apt_bushwick';
-    M.building(0, 0, { wT: 6, roofT: 3, faceT: 6, col: C.brick, door: 2, to: 'apt_bushwick', number: '1280', fireEscape: 58, seed: 41, stoop: true });
+    M.building(0, 0, { wT: 6, roofT: 3, faceT: 6, col: C.brick, door: 2, doorCol: '#2f8f4a', to: 'apt_bushwick', number: '1280', fireEscape: 58, seed: 41, stoop: true });
     M.building(6, 0, { wT: 5, roofT: 3, faceT: 6, col: C.brickTan, door: 1, to: 'bodega', shop: { sign: 'DELI GROCERY', signBg: '#d8473d', signCol: '#f0c43c', awning: '#f0c43c', awning2: '#d8473d', striped: true, neon: '#ffd060' }, seed: 42 });
     M.building(11, 0, { wT: 4, roofT: 3, faceT: 6, col: C.brickCream, door: 1, enter: 'laundry', shop: { sign: 'SUDS', signBg: '#3d6fd8', signCol: '#f4f1e8', glow: '#cfe8fa' }, seed: 43 });
     M.building(15, 0, { wT: 5, roofT: 3, faceT: 6, col: C.brickBrown, door: 2, locked: 'Buzzer panel. Half the names are band names.', fireEscape: true, seed: 44 });

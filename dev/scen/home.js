@@ -6,7 +6,7 @@ module.exports = async (H) => {
   const info = await H.ev(() => ({ top: G.game.map.trackTop, bot: G.game.map.trackBot }));
   await H.at(20, info.bot.edge, 'down');
   for (let i = 0; i < 160; i++) { const r = await H.ev(() => G.Subway.debug()); if (r.bot && r.bot.docked && r.bot.line === 'L') break; await H.wait(400); }
-  await H.key('ArrowDown', 200); await H.wait(1500); await H.advLog(10);
+  await H.key('z', 80); await H.wait(1500); await H.advLog(10);
   for (let i = 0; i < 80; i++) {
     await H.wait(800);
     const r = await H.ev(() => G.Subway.debug());

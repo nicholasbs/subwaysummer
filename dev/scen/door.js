@@ -1,0 +1,1 @@
+module.exports = async (H) => { await H.newGame(); await H.adv(10); await H.ev(() => { G.S.quest = 'find_apt'; G.S.flags.metRoomies = 1; G.S.home = 'apt_bushwick'; }); await H.tp('bushwick', 'door_apt_bushwick'); await H.wait(3500); await H.shot('door'); };

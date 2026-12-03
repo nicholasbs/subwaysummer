@@ -451,7 +451,7 @@
     G.setQuest('arrive');
     questMarker(game.map);
     await G.wait(600);
-    UI.toast(G.I.touch ? 'Drag anywhere to walk. <b>A</b> = talk / use. <b>PHONE</b> = map, texts, to-do.' : 'Arrows/WASD to walk. <b>Z</b> or Space = talk / use. <b>M</b> = phone. Hold <b>X</b> to hustle.');
+    UI.toast(G.I.touch ? '<b>Tap</b> a spot to walk there — tap a person, door or thing to use it. Or drag to steer. <b>PHONE</b> = map, texts, to-do.' : 'Arrows/WASD to walk. <b>Z</b> or Space = talk / use. <b>M</b> = phone. Hold <b>X</b> to hustle.');
   };
   async function meetRoommates() {
     const S = G.S, p = game.player;

@@ -346,15 +346,88 @@
     p.x += v[0] * 12; p.y += v[1] * 12; p.sync(); game.lastTile = Math.floor(p.x / 16) + ',' + Math.floor((p.y - 2) / 16);
   };
 
+  // ---------- tap to walk / tap to use ----------
+  // Tap a spot to walk there; tap a person, counter, door or object to walk up and use it.
+  function tilePath(sx, sy, goal) { // BFS over tiles; goal(x, y) -> true when reached
+    const M = game.map, W = M.w, H = M.h, prev = new Int32Array(W * H).fill(-1), q = [sx + sy * W];
+    prev[q[0]] = q[0];
+    for (let qi = 0; qi < q.length; qi++) {
+      const c = q[qi], x = c % W, y = (c / W) | 0;
+      if (goal(x, y)) { const out = []; let k = c; while (k !== q[0]) { out.unshift([k % W, (k / W) | 0]); k = prev[k]; } return out; }
+      for (const d of [[0, 1], [0, -1], [1, 0], [-1, 0]]) { const nx = x + d[0], ny = y + d[1]; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue; const n = nx + ny * W; if (prev[n] >= 0 || M.isSolid(nx, ny)) continue; prev[n] = c; q.push(n); }
+    }
+    return null;
+  }
+  G.tilePath = tilePath;
+  G.autoWalk = function (path, then, face) { game.auto = { path: path || [], then, face, map: game.map, stuck: 0, lx: game.player.x, ly: game.player.y }; };
+  function startAuto(tap) {
+    const p = game.player, M = game.map, rect = R.canvas.getBoundingClientRect();
+    const wx = (R.cam.rx !== undefined ? R.cam.rx : R.cam.x) - R.W / 2 + (tap.x - rect.left) / R.ps, wy = (R.cam.ry !== undefined ? R.cam.ry : R.cam.y) - R.H / 2 + (tap.y - rect.top) / R.ps;
+    if (game.tapHook && game.tapHook(wx, wy)) return;
+    const sx = Math.floor(p.x / 16), sy = Math.floor((p.y - 3) / 16);
+    if (p.sitting) { if (game.onStand) game.onStand(); return; }
+    // 1) a person / thing you can talk to
+    let ent = null, bd = 15;
+    for (const e of game.ents) { if (e === p || e.dead || !e.interact) continue; const d = Math.hypot(e.x - wx, e.y - 10 - wy); if (d < bd) { bd = d; ent = e; } }
+    let tx = Math.floor(wx / 16), ty = Math.floor(wy / 16), use = false, fx, fy;
+    if (ent) { tx = Math.floor(ent.x / 16); ty = Math.floor((ent.y - 3) / 16); use = true; fx = ent.x; fy = ent.y - 3; }
+    else {
+      // 2) an object: the tapped tile, or the one just below it (you tap the tall part of things)
+      let ok = M.objs[tx + ',' + ty] ? ty : M.objs[tx + ',' + (ty + 1)] && M.isSolid(tx, ty) ? ty + 1 : null;
+      if (ok !== null) { ty = ok; use = true; fx = tx * 16 + 8; fy = ty * 16 + 8; }
+    }
+    let path;
+    if (use) {
+      // counters: also allow reaching across one solid tile (customer side / staff side)
+      path = tilePath(sx, sy, (x, y) => Math.abs(x - tx) + Math.abs(y - ty) === 1) || tilePath(sx, sy, (x, y) => (x === tx && Math.abs(y - ty) === 2 && M.isSolid(x, (y + ty) / 2)));
+      if (Math.abs(sx - tx) + Math.abs(sy - ty) === 1) path = [];
+    } else if (M.inb(tx, ty)) {
+      if (M.isSolid(tx, ty) && !M.warps[tx + ',' + ty]) { // tapped a wall or building: a door right below?
+        let found = false; for (let k = 1; k <= 3 && !found; k++) if (M.warps[tx + ',' + (ty + k)]) { ty += k; found = true; }
+        if (!found) { // nearest walkable tile to the tap
+          let best = null, bdist = 3.1; for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) { const x = tx + i, y = ty + j; if (M.inb(x, y) && !M.isSolid(x, y)) { const d = Math.hypot(x * 16 + 8 - wx, y * 16 + 8 - wy) / 16; if (d < bdist) { bdist = d; best = [x, y]; } } }
+          if (!best) return; tx = best[0]; ty = best[1];
+        }
+      }
+      path = tilePath(sx, sy, (x, y) => x === tx && y === ty);
+      if (path && M.warps[tx + ',' + ty]) path.final = 'warp';
+    }
+    if (!path) { if (G.Audio) G.Audio.sfx('nope'); return; }
+    const obj = use && !ent ? M.objs[tx + ',' + ty] : null, otx = tx, oty = ty;
+    const then = !use ? null : ent ? () => { if (ent.dead) return; G.run(async () => { if (ent.faceTo && !ent.noFace) ent.faceTo(p.x, p.y); await ent.interact(ent); }); } : () => { const h = G.objHandlers[obj.type]; if (h) G.run(() => h(obj, otx, oty)); };
+    G.autoWalk(path, then, use ? { x: fx, y: fy } : null);
+    if (G.World && G.World.spark) G.World.spark(use ? fx : tx * 16 + 8, use ? fy : ty * 16 + 10, use ? '#ffd060' : '#ffffff', 4);
+  }
+  function stepAuto(dt) {
+    const a = game.auto, p = game.player;
+    while (a.path.length) {
+      const w = a.path[0], gx = w[0] * 16 + 8, gy = w[1] * 16 + 11, dx = gx - p.x, dy = gy - p.y, d = Math.hypot(dx, dy);
+      const last = a.path.length === 1;
+      if (d < (last && a.path.final !== 'warp' ? 2.2 : 4)) { a.path.shift(); continue; }
+      // stuck detection (someone standing in the way, etc.)
+      a.stuck += dt; if (a.stuck > 0.5) { if (Math.hypot(p.x - a.lx, p.y - a.ly) < 3) { a.tries = (a.tries || 0) + 1; if (a.tries > 3) { game.auto = null; return null; } } else a.tries = 0; a.stuck = 0; a.lx = p.x; a.ly = p.y; }
+      return [dx / d, dy / d];
+    }
+    game.auto = null;
+    if (a.face) { p.faceTo(a.face.x, a.face.y + 4); p.pose(); }
+    if (a.then) a.then();
+    return null;
+  }
+
   // ---------- player update ----------
   G.walkSpeed = function () { const S = G.S; return 56 + Math.min(22, S.cred * 0.55) + (S.energy < 12 ? -16 : 0); };
   function updatePlayer(dt) {
     const p = game.player, S = G.S;
     p.tickEmote(dt);
     if (p.target) { p.stepTarget(dt); if (p.moving) p.animT += dt; p.pose(); p.sync(); return; }
-    if (game.busy || UI.modal || p.frozen) { p.moving = false; p.pose(); p.sync(); return; }
+    if (game.busy || UI.modal || p.frozen) { p.moving = false; p.pose(); p.sync(); I.cancelStick(); game.auto = null; return; }
     I.poll();
     let dx = I.dx, dy = I.dy;
+    if (I.tap) { const tp = I.tap; I.tap = null; if (!p.sitting || true) startAuto(tp); }
+    if (game.auto) {
+      if (dx || dy || game.auto.map !== game.map) game.auto = null;
+      else { const v = stepAuto(dt); if (v) { dx = v[0]; dy = v[1]; } }
+    }
     if (p.sitting) { if (dx || dy) { if (game.onStand) game.onStand(); } else { p.pose(); p.sync(); return; } }
     const mv = Math.hypot(dx, dy);
     if (mv > 0.05) {

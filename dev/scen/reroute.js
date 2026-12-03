@@ -7,7 +7,7 @@ module.exports = async (H) => {
   const info = await H.ev(() => ({ bot: G.game.map.trackBot.edge }));
   await H.at(20, info.bot, 'down');
   for (let i = 0; i < 200; i++) { const r = await H.ev(() => G.Subway.debug()); if (r.bot && r.bot.docked && r.bot.line === 'F') break; await H.wait(400); if (i === 5) { await H.shot('rr_board'); console.log(await H.ev(() => document.getElementById('board').innerText.replace(/\n/g, ' | '))); } }
-  await H.key('ArrowDown', 200); await H.wait(1500); await H.advLog(10);
+  await H.key('z', 80); await H.wait(1500); await H.advLog(10);
   console.log(JSON.stringify(await H.ev(() => G.Subway.debug())));
   await H.wait(2500); await H.shot('rr_car'); console.log(await H.ev(() => document.getElementById('ride').innerText.replace(/\n/g, ' | ')));
   for (let i = 0; i < 90; i++) { await H.wait(800); const r = await H.ev(() => G.Subway.debug()); const t = await H.text(); if (t) { console.log('  >', t.slice(0, 260)); await H.key('z'); } if (!r.ride) break; if (r.ride.state === 'doors' && r.ride.idx === r.ride.stops.length - 1) { await H.key('ArrowDown', 1200); } }

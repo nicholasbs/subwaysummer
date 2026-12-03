@@ -101,13 +101,13 @@
     game.ents.slice().forEach((e) => { if (e.npc === 'tomas' || e.npc === 'june') e.remove(); });
     await UI.fade(false, 250);
     if (!jb.shifts) {
-      await G.say('june', 'First shift! Okay. Customers show what they want in a little bubble. Make it at the stations behind you, then hand it over the counter.');
+      await G.say('june', 'First shift! Okay. Customers show what they want in a little bubble. Make it at the stations behind you, then hand it over the counter. Just tap a station, then tap the counter.');
       await G.say('june', 'Drip is just the urn. Latte: pull a shot, then steam milk. Iced: scoop ice, THEN the urn. Croissants are in the case. You\'ve got two hands and one of them is decorative, so: one thing at a time.');
     }
     shift = { t: 0, dur: 75, served: 0, tips: 0, miss: 0, hold: null, custs: [], spawnT: 1.2, lvl: jb.level, first: !jb.shifts };
     game.timeStop = 1; game.noSave = true;
     G.Audio.music('work');
-    UI.banner('MORNING RUSH', 'Make it · walk it to the counter · serve');
+    UI.banner('MORNING RUSH', 'Tap a station · then tap the counter');
     shiftHud();
   }
   async function endShift() {

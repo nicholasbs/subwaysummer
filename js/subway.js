@@ -78,11 +78,14 @@
     return hw;
   }
   Sub.skill = () => G.clamp(G.S.sub.skill, 0, 1);
-  const GARB = '▒░▓#~';
+  // A bad PA speaker, not a rendering bug: whole words drop out as static.
+  const STATIC = ['kssh', 'mrrf', 'bzzt', 'hhhh', 'fzzt'];
   function garble(s, extra) {
-    const p = G.clamp(0.5 - Sub.skill() * 0.75 + (extra || 0), 0, 0.7);
+    const p = G.clamp(0.42 - Sub.skill() * 0.7 + (extra || 0), 0, 0.6);
     if (p <= 0) return s;
-    return s.replace(/[A-Za-z0-9]/g, (c) => (Math.random() < p ? GARB[(Math.random() * GARB.length) | 0] : c));
+    let run = false;
+    const out = s.split(' ').map((w) => { if (w.length > 1 && Math.random() < p) { if (run) return null; run = true; return '*' + STATIC[(Math.random() * STATIC.length) | 0] + '*'; } run = false; return w; }).filter((w) => w !== null).join(' ');
+    return out;
   }
   const known = (id) => !!G.S.sub.known[id];
   const destName = (id) => ({ rockaway: 'Far Rockaway', jamaica: 'Jamaica', inwood: 'Inwood', harlem: '125 St', q96: '96 St', canarsie: 'Canarsie', coney: 'Coney Island', midtown: '34 St', union: 'Union Sq', uptownw: '81 St', uptowne: '86 St', bushwick: 'Jefferson St' }[id] || id);
@@ -99,7 +102,7 @@
       this.spr = new R.Sprite(cv, TRAIN_LEN, 44, { zb: side === 'top' ? -0.02 : 0.02 });
       this.yy = tk.y + 44; this.dirx = arr.dir < 0 ? -1 : 1; // uptown trains run right-to-left
       this.spr.flip = this.dirx < 0;
-      this.state = quick ? 'dwell' : 'in'; this.t = 0; this.dwell = quick ? 2.2 : 7.5;
+      this.state = quick ? 'dwell' : 'in'; this.t = 0; this.dwell = quick ? 2.2 : 11;
       this.x = quick ? DOCK_X : DOCK_X - this.dirx * 620; this.y = this.yy;
       if (!quick) G.Audio.sfx('train');
       this.sync();
@@ -233,10 +236,8 @@
     st.arr.sort((a, b) => a.t - b.t);
     if (((st.t * 2) | 0) !== (((st.t - dt) * 2) | 0)) boardText();
     // boarding by walking into a docked train
-    if (!game.busy && !UI.modal) {
-      const tr = boardable();
-      if (tr && ((tr.side === 'top' && I.dy < -0.5) || (tr.side === 'bot' && I.dy > 0.5))) Sub.board(tr);
-    }
+    // boarding is deliberate: press A ("Board") at the platform edge, or tap the train.
+    if (!game.busy && !UI.modal && !G.S.flags.boardTip && boardable()) { G.S.flags.boardTip = 1; UI.toast(G.I.touch ? 'Doors open! <b>Tap the train</b> (or press A) to board.' : 'Doors open! Press <b>Z</b> to board.', 'metrocard'); }
   }
   function boardable() {
     if (!st) return null;
@@ -248,6 +249,25 @@
     }
     return null;
   }
+  // tap a docked train: walk to the platform edge by the tap and board it
+  game.tapHook = function (wx, wy) {
+    if (!st || ride) return false;
+    const M = game.map, p = game.player;
+    for (const side of ['top', 'bot']) {
+      const tr = st.train[side]; if (!tr || !tr.docked || tr.noBoard) continue;
+      const tk = side === 'top' ? M.trackTop : M.trackBot;
+      if (wy < tk.y - 4 || wy > tk.y + 52 || Math.abs(wx - tr.x) > TRAIN_LEN / 2) continue;
+      if (p.x < 8 * 16) { UI.toast('Tap in at the turnstile first.'); return true; }
+      const lo = Math.ceil((tr.x - TRAIN_LEN / 2 + 8) / 16), hi = Math.floor((tr.x + TRAIN_LEN / 2 - 8) / 16) - 1;
+      let tx = G.clamp(Math.floor(wx / 16), Math.max(lo, 9), Math.min(hi, M.w - 2));
+      for (let k = 0; k < 6 && M.isSolid(tx, tk.edge); k++) tx += tx < p.x / 16 ? 1 : -1;
+      const path = G.tilePath(Math.floor(p.x / 16), Math.floor((p.y - 3) / 16), (x, y) => x === tx && y === tk.edge);
+      if (!path) return true;
+      G.autoWalk(path, () => { const t2 = boardable(); if (t2) Sub.board(t2); else UI.toast('Missed it. Stand clear of the closing doors.'); });
+      return true;
+    }
+    return false;
+  };
   game.aLabel = function () { if (st && boardable()) return 'Board'; if (ride && ride.state === 'doors' && nearDoor()) return 'Exit'; return null; };
   game.aAction = function () { const tr = boardable(); if (tr) { Sub.board(tr); return true; } if (ride && ride.state === 'doors' && nearDoor()) { exitCar(); return true; } return false; };
 
@@ -362,6 +382,7 @@
   function nextStop() { return ride.stops[ride.idx]; }
   function announce(text, clear) {
     ride.ann = clear ? text : garble(text);
+    if (!clear && ride.ann !== text && !G.S.flags.paTip) { G.S.flags.paTip = 1; UI.toast('The speaker crackles — you only catch half of it. <small>Your subway sense improves the more you ride.</small>', 'metrocard'); }
     rideHud();
   }
   function rideHud() {

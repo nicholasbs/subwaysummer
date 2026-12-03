@@ -168,6 +168,8 @@
   UI.btn = function (label, fn, cls) { const b = el('button', 'pbtn ' + (cls || ''), label); UI.tap(b, fn); return b; };
 
   // key routing for modal UIs. returns true if consumed
+  // tapping the game view while a line of dialogue is up advances it (never picks a choice)
+  G.I.onModalTap = function () { if (dlg && !ch && !panel) UI.dialogAdvance(); };
   UI.key = function (k) {
     if (ch) return UI.choiceKey(k);
     if (dlg) { if (k === 'a' || k === 'b') UI.dialogAdvance(); return true; }

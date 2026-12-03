@@ -751,7 +751,7 @@
     b.appendChild(UI.btn('Save game', () => { G.save(); UI.toast('Saved.'); }, 'big alt'));
     b.appendChild(UI.btn('Quit to title', () => { G.save(); location.reload(); }, 'big alt'));
     b.appendChild(el('div', 'sec', 'HOW TO PLAY'));
-    b.appendChild(el('div', 'muted', 'Drag anywhere on the left to walk. <b>A</b> talks, opens, and boards. Hold <b>B</b> to hustle. Keyboard: arrows/WASD, Z/Space, X, M.<br><br>The game saves when you change places and when you sleep. A month is one week long; rent is due on the 1st. Be in bed by 2 AM or the city will put you to bed itself.'));
+    b.appendChild(el('div', 'muted', 'Tap a spot to walk there; tap a person, door, counter or train to use it. Or drag anywhere to steer. <b>A</b> also talks, opens, and boards. Hold <b>B</b> to hustle. Keyboard: arrows/WASD, Z/Space, X, M.<br><br>The game saves when you change places and when you sleep. A month is one week long; rent is due on the 1st. Be in bed by 2 AM or the city will put you to bed itself.'));
     b.appendChild(el('div', 'sec', 'STATS'));
     b.appendChild(el('div', 'kv', '<span>Subway rides</span><b>' + S.sub.rides + '</b>')); b.appendChild(el('div', 'kv', '<span>Times lost</span><b>' + S.sub.lost + '</b>'));
     b.appendChild(el('div', 'kv', '<span>BECs eaten</span><b>' + S.stats.becs + '</b>')); b.appendChild(el('div', 'kv', '<span>Slices</span><b>' + S.stats.slices + '</b>')); b.appendChild(el('div', 'kv', '<span>Coffees</span><b>' + S.stats.coffees + '</b>'));
