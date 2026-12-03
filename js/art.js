@@ -90,7 +90,13 @@
   function snowOver(p, x, y, tx, ty, lvl, road) {
     if (!lvl) return;
     if (lvl >= 3 && !road) { p.r(x, y, 16, 16, SNOW); p.speck(x, y, 16, 16, SNOWD, 0.05, tx * 31 + ty); return; }
-    const dens = road ? [0, 0.12, 0.35, 0.6][lvl] : [0, 0.25, 0.7, 1][lvl];
+    if (road) {
+      p.c.globalAlpha = [0, 0.22, 0.55, 0.88][lvl]; p.r(x, y, 16, 16, '#c4cbd9'); p.c.globalAlpha = 1;
+      p.speck(x, y, 16, 16, SNOW, [0, 0.04, 0.08, 0.12][lvl], tx * 17 + ty * 5);
+      if (lvl >= 2) { p.c.globalAlpha = 0.5; p.r(x, y + 4, 16, 2, '#7d8394'); p.r(x, y + 11, 16, 2, '#7d8394'); p.c.globalAlpha = 1; }
+      return;
+    }
+    const dens = [0, 0.25, 0.7, 1][lvl];
     for (let j = 0; j < 16; j += 2) for (let i = 0; i < 16; i += 2) {
       if (H(tx * 16 + i, ty * 16 + j, 5) < dens) p.r(x + i, y + j, 2, 2, H(i, j, tx) < 0.15 ? SNOWD : SNOW);
     }

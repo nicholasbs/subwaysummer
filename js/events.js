@@ -206,13 +206,57 @@
     E.moment('thanks');
     G.sms('mom', 'Happy Thanksgiving, sweetheart. We miss you. Your father made the stuffing and it\'s terrible. I\'m glad you have people there.');
   }
+  // full-screen pixel fireworks over a skyline (shown above the fade)
+  E.fireShow = function (secs) {
+    return new Promise((resolve) => {
+      const host = document.getElementById('game') || document.body;
+      const cv = document.createElement('canvas'); const W2 = 120, H2 = Math.round(120 * innerHeight / innerWidth);
+      cv.width = W2; cv.height = H2; cv.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated;z-index:36;';
+      host.appendChild(cv);
+      const c = cv.getContext('2d'); const parts = [], rockets = []; let t = 0, last = performance.now(), nextR = 0.2, done = false;
+      const cols = ['#ffd060', '#ff6b6b', '#7fd6ff', '#b58cff', '#7dffa8', '#fff3c4', '#ff9fd0'];
+      const sky = []; let x = 0, i = 0; while (x < W2) { const bw = 5 + ((G.hash(i, 3, 1) * 9) | 0); sky.push([x, bw, 10 + ((G.hash(i, 3, 2) * 34) | 0)]); x += bw; i++; }
+      const end = () => { if (done) return; done = true; cv.remove(); resolve(); };
+      const tap = () => { if (t > 2.5) end(); };
+      cv.addEventListener('touchstart', tap, { passive: true }); cv.addEventListener('mousedown', tap);
+      const frame = (now) => {
+        if (done) return;
+        const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
+        c.fillStyle = 'rgba(10,8,24,0.28)'; c.fillRect(0, 0, W2, H2);
+        nextR -= dt;
+        if (nextR <= 0 && t < secs - 1.5) { nextR = 0.18 + Math.random() * 0.5; rockets.push({ x: 12 + Math.random() * (W2 - 24), y: H2 * 0.72, vy: -(70 + Math.random() * 50), ty: H2 * (0.12 + Math.random() * 0.3), col: G.pick(cols) }); }
+        for (let k = rockets.length - 1; k >= 0; k--) {
+          const r = rockets[k]; r.y += r.vy * dt; c.fillStyle = '#fff3c4'; c.fillRect(r.x | 0, r.y | 0, 1, 2);
+          if (r.y <= r.ty) { rockets.splice(k, 1); const n = 26 + ((Math.random() * 22) | 0), ring = Math.random() < 0.35, sp = 22 + Math.random() * 22; for (let j = 0; j < n; j++) { const a = (j / n) * 6.283, v = ring ? sp : sp * (0.3 + Math.random() * 0.8); parts.push({ x: r.x, y: r.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.9 + Math.random() * 0.8, col: Math.random() < 0.15 ? '#ffffff' : r.col }); } if (G.Audio) G.Audio.sfx('boom'); }
+        }
+        for (let k = parts.length - 1; k >= 0; k--) {
+          const q = parts[k]; q.life -= dt; if (q.life <= 0) { parts.splice(k, 1); continue; }
+          q.vy += 26 * dt; q.vx *= 0.985; q.vy *= 0.985; q.x += q.vx * dt; q.y += q.vy * dt;
+          if (q.life < 0.3 && ((t * 30) | 0) % 2) continue;
+          c.fillStyle = q.col; c.fillRect(q.x | 0, q.y | 0, 1, 1);
+        }
+        // skyline + crowd silhouette
+        const base = H2 * 0.8;
+        c.fillStyle = '#120f24'; sky.forEach((b) => c.fillRect(b[0], base - b[2], b[1], b[2] + 2));
+        sky.forEach((b, bi) => { for (let yy = base - b[2] + 2; yy < base - 1; yy += 3) for (let xx = b[0] + 1; xx < b[0] + b[1] - 1; xx += 2) if (G.hash(xx, yy | 0, bi) > 0.72) { c.fillStyle = '#ffd97a'; c.fillRect(xx, yy | 0, 1, 1); } });
+        c.fillStyle = '#07060f'; c.fillRect(0, base, W2, H2 - base);
+        for (let xx = 0; xx < W2; xx += 3) { const hh = 2 + ((G.hash(xx, 9, 9) * 3) | 0); c.fillRect(xx, H2 * 0.9 - hh, 2, hh + 2); }
+        c.fillStyle = '#0c0a18'; c.fillRect(0, H2 * 0.9, W2, H2);
+        if (t >= secs) return end();
+        requestAnimationFrame(frame);
+      };
+      c.fillStyle = '#0a0818'; c.fillRect(0, 0, W2, H2);
+      requestAnimationFrame(frame);
+    });
+  };
   E.fireworks = async function (where) {
     const S = G.S;
     await UI.fade(true, 400);
     G.Audio.sfx('boom');
     await G.narr(where === 'roof' ? 'You climb out the window and up the fire escape to the roof. Half the building is already up there with folding chairs and a cooler.' : 'The whole beach is a crowd, faces turned up.');
     await G.narr('The first one goes up from the river — a thud you feel in your chest, then gold, falling. Then they come in waves. Every roof in Brooklyn is cheering at once.');
-    G.Audio.sfx('boom'); G.Audio.sfx('cheer');
+    await E.fireShow(9);
+    G.Audio.sfx('cheer');
     G.passTime(40); G.energy(8); E.moment('fireworks');
     await UI.fade(false, 400);
   };
@@ -290,7 +334,7 @@
           if (S.partner && game.ents.some((e) => e.npc === S.partner)) await G.narr(G.People.defs[S.partner].name + ' finds you in the crowd, and kisses you, and the jukebox is playing that song, and you think: okay. Okay. This is a life.');
           game.ents.forEach((e) => { if (e.npc) G.People.heart(e.npc, 0.5, true); });
           E.moment('nye');
-        } else { await G.narr('Midnight. From somewhere — everywhere — a roar goes up. Pots banging out of windows. A ship horn on the river. Happy New Year, New York.'); if (M.outdoor) { W.fireworks = 1; setTimeout(() => (W.fireworks = 0), 20000); } E.moment('nye'); }
+        } else { await G.narr('Midnight. From somewhere — everywhere — a roar goes up. Pots banging out of windows. A ship horn on the river. Happy New Year, New York.'); await E.fireShow(7); if (M.outdoor) { W.fireworks = 1; setTimeout(() => (W.fireworks = 0), 20000); } E.moment('nye'); }
       });
     }
   }
