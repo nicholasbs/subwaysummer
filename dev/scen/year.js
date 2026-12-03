@@ -10,7 +10,7 @@ module.exports = async (H) => {
     lastDay = st.day;
     const home = await H.ev(() => G.S.home);
     if (st.map !== home) { await H.tp(home, 'entry'); await H.wait(300); }
-    await H.ev((rich) => { const S = G.S; S.t = 1300; if (rich) S.money = Math.max(S.money, 2500); S.energy = 50; }, rich);
+    await H.ev((rich) => { const S = G.S; S.t = 1300; if (rich) S.money = Math.max(S.money, 2500); else S.money = Math.min(S.money, 300); S.energy = 50; }, rich);
     const bed = await H.ev(() => { for (const k in G.game.map.objs) if (G.game.map.objs[k].type === 'bed') return k; });
     const [x, y] = bed.split(',').map(Number);
     await H.ev(([x, y]) => { const o = G.game.map.objs[x + ',' + y]; G.run(() => G.objHandlers.bed(o, x, y)); }, [x, y]);
@@ -33,6 +33,6 @@ module.exports = async (H) => {
     }
     const s3 = await H.ev(() => ({ day: G.S.day, date: G.Time.dowName(G.S.day) + ' ' + G.Time.monthName(G.S.day) + ' ' + G.Time.dom(G.S.day), wx: G.S.weather.type, money: G.S.money, spent: G.S.stats.spent, sms: G.S.sms[0] && (G.S.sms[0].from + ': ' + G.S.sms[0].text).slice(0, 90), home: G.S.home, quest: G.S.quest, snow: G.S.snow, fest: G.Events.fest(), map: G.game.map.id, ended: G.S.flags.ended }));
     console.log(JSON.stringify(s3));
-    if (s3.day >= 86) break;
+    if (s3.day >= +(process.env.DAYS || 86)) break;
   }
 };

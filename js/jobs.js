@@ -499,5 +499,7 @@
   };
   J.busy = () => !!(shift || run || walk);
   J.debug = () => (shift ? shift.custs.filter((c) => c.state === 'wait').map((c) => c.order) : null);
+  J.debugRun = () => (run ? { x: run.target.x, y: run.target.y } : null);
+  J.debugWalk = () => (walk && walk.stops[walk.idx] ? { x: walk.stops[walk.idx].x * 16 + 8, y: walk.stops[walk.idx].y * 16 + 10 } : null);
   J.abort = function () { if (shift) { shift.custs.forEach((c) => c.ent.remove()); shift = null; game.timeStop = 0; } if (run) endRun(true); if (walk) { walk.marker.remove(); walk = null; } game.noSave = false; game.speedMul = 1; };
 })();
