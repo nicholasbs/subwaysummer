@@ -64,17 +64,17 @@
     ['touchstart', 'mousedown', 'click', 'touchend'].forEach((ev) => inp.addEventListener(ev, (e) => e.stopPropagation()));
     b.appendChild(inp);
     const sect = (label) => { b.appendChild(el('div', 'sec center', label)); const o = el('div', 'cc-opts'); b.appendChild(o); return o; };
-    const g = sect('I\'M A...');
-    const gb = { m: UI.btn('Guy', () => setG('m'), 'alt'), f: UI.btn('Woman', () => setG('f'), '') };
-    g.appendChild(gb.f); g.appendChild(gb.m);
-    function setG(x) { gender = x; gb.m.className = 'pbtn ' + (x === 'm' ? '' : 'alt'); gb.f.className = 'pbtn ' + (x === 'f' ? '' : 'alt'); look.hairStyle = x === 'm' ? 'short' : 'long'; delete look.skirt; draw(); }
+    const g = sect('I\'M...');
+    const gb = { f: UI.btn('A woman', () => setG('f'), ''), m: UI.btn('A guy', () => setG('m'), 'alt'), n: UI.btn('Non-binary', () => setG('n'), 'alt') };
+    g.appendChild(gb.f); g.appendChild(gb.m); g.appendChild(gb.n);
+    function setG(x) { gender = x; Object.keys(gb).forEach((k) => { gb[k].className = 'pbtn ' + (x === k ? '' : 'alt'); }); look.hairStyle = { m: 'short', f: 'long', n: 'bob' }[x]; delete look.skirt; draw(); }
     const sw = (parent, list, key) => { list.forEach((col) => { const s = el('div', 'sw' + (look[key] === col ? ' on' : '')); s.style.background = col; UI.tap(s, () => { look[key] = col; Array.from(parent.children).forEach((c) => c.classList.remove('on')); s.classList.add('on'); draw(); }); parent.appendChild(s); }); };
     sw(sect('SKIN'), Art.SKIN, 'skin');
     sw(sect('HAIR'), Art.HAIR, 'hair');
     const hs = sect('HAIRSTYLE'); hs.appendChild(UI.btn('◀', () => { look.hairStyle = styles[(styles.indexOf(look.hairStyle) + styles.length - 1) % styles.length]; draw(); }, 'alt')); hs.appendChild(UI.btn('▶', () => { look.hairStyle = styles[(styles.indexOf(look.hairStyle) + 1) % styles.length]; draw(); }, 'alt'));
     sw(sect('SHIRT'), tops, 'top');
     b.appendChild(UI.btn('Step off the train →', () => {
-      name = (inp.value || '').trim().replace(/[<>&{}]/g, '') || (gender === 'm' ? 'Sam' : 'Alex');
+      name = (inp.value || '').trim().replace(/[<>&{}]/g, '') || ({ m: 'Sam', f: 'Alex', n: 'Jo' })[gender];
       inp.blur(); UI.closePanel();
       G.clearSave();
       startGame(G.newState({ name, gender, look }), true);
