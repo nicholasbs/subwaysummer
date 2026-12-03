@@ -1,7 +1,7 @@
 module.exports = async (H) => {
   await H.newGame(); await H.adv(10); await H.wait(300);
   const go = async (name, day, t, map, spot, wx) => {
-    await H.ev(([day, t, wx]) => { const S = G.S; S.sub.rides = 3; S.flags.metRoomies = 1; S.home = 'bushwick'; S.quest = 'rent'; S.day = day; S.t = t; S.weather = wx ? { type: wx } : G.Weather.roll(day); if (wx === 'blizzard' || wx === 'snow') S.snow = 3; else if (G.Time.season(day) !== 'winter') S.snow = 0; }, [day, t, wx]);
+    await H.ev(([day, t, wx]) => { const S = G.S; S.sub.rides = 3; S.flags.metRoomies = 1; S.home = 'apt_bushwick'; S.quest = 'rent'; S.day = day; S.t = t; S.weather = wx ? { type: wx } : G.Weather.roll(day); if (wx === 'blizzard' || wx === 'snow') S.snow = 3; else if (G.Time.season(day) !== 'winter') S.snow = 0; }, [day, t, wx]);
     await H.tp(map, spot); await H.wait(1800); await H.advLog(12, 0); await H.wait(1200);
     await H.shot('w_' + name);
     console.log(name, JSON.stringify(await H.ev(() => ({ w: G.S.weather, fest: G.Events.fest && G.Events.fest(), svc: G.Subway.service(), n: G.game.ents.length }))));

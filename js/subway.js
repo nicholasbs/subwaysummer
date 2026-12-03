@@ -199,7 +199,7 @@
     }
     if (ST[M.param].limbo) {
       S.sub.lost++;
-      setTimeout(() => G.run(async () => {
+      setTimeout(() => G.runSoon(async () => {
         if (!st) return;
         await G.narr(G.pick(['The train pulls out and the platform goes quiet. A sign says ' + ST[M.param].name.toUpperCase() + '. You have never heard of it.', 'This is not your stop. This is not anyone\'s stop. ' + ST[M.param].name + '. A fluorescent light buzzes.']));
         await G.narr('Okay. Don\'t panic. Check the board and take a train back the other way. (Or call a car from your phone, if you can stomach the price.)');
@@ -618,7 +618,7 @@
     const names = { midtown: 'Midtown', union: 'Union Sq', bushwick: 'Bushwick', uptown: 'Uptown', coney: 'Coney Island' };
     const out = [];
     for (const k in base) { if (k === cur) continue; out.push({ map: k, label: names[k], cost: Math.round(base[k] * surge + (cur === 'coney' ? 25 : 0)), spot: 'subway_' + { midtown: 'midtown', union: 'union', bushwick: 'bushwick', uptown: 'uptownw', coney: 'coney' }[k] }); }
-    if (S.home) { const a = G.Data.APTS[S.home]; const o = out.find((x) => x.map === a.outdoor); if (o) { o.label = 'Home (' + o.label + ')'; o.spot = 'door_' + S.home; } }
+    if (S.home) { const a = G.Data.APTS[S.home]; const o = a && out.find((x) => x.map === a.outdoor); if (o) { o.label = 'Home (' + o.label + ')'; o.spot = 'door_' + S.home; } }
     return { list: out, surge };
   };
   Sub.cab = async function (opt) {

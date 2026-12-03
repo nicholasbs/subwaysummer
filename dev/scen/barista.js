@@ -1,6 +1,6 @@
 module.exports = async (H) => {
   await H.newGame(); await H.adv(10); await H.wait(300);
-  await H.ev(() => { G.S.sub.rides = 2; G.S.day = 1; G.S.t = 480; G.S.quest = 'job'; G.S.flags.metRoomies = 1; G.S.home = 'bushwick'; });
+  await H.ev(() => { G.S.sub.rides = 2; G.S.day = 1; G.S.t = 480; G.S.quest = 'job'; G.S.flags.metRoomies = 1; G.S.home = 'apt_bushwick'; });
   await H.tp('grind', 'entry'); await H.wait(600); await H.advLog(10, 0);
   const d = JSON.parse(await H.dump()); console.log(JSON.stringify(d.objs), JSON.stringify(d.spots), d.ents.join(' '));
   await H.shot('g_cafe');

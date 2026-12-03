@@ -201,7 +201,8 @@
     G.Events.music();
     if (wasHeat && !S.furniture.ac) UI.toast('You barely slept. It was 91° in your room at 3 AM. (A window A/C would fix this.)', null, 'bad');
     else if ((S.flags.hang || 0) === S.day) UI.toast('Your head hurts. Everything is too loud. The city does not care.', null, 'bad');
-    G.run(() => G.Events.morning());
+    game.busy++;
+    try { await G.Events.morning(); } catch (err) { console.error(err); } finally { game.busy--; G.I.flush(); }
   };
   L.newDay = function (wake) {
     const S = G.S, yest = S.weather;
@@ -211,7 +212,10 @@
     S.weather = S.forecast && S.forecast.type ? S.forecast : G.Weather.roll(S.day);
     S.forecast = G.Weather.roll(S.day + 1);
     // snow melts unless it keeps snowing
-    if (!['snow', 'blizzard'].includes(S.weather.type)) { if (T.season(S.day) !== 'winter' || Math.random() < 0.6) S.snow = Math.max(0, S.snow - 1); }
+    if (yest && yest.type === 'blizzard') S.snow = 3;
+    else if (yest && yest.type === 'snow') S.snow = Math.max(S.snow, 2);
+    else if (!['snow', 'blizzard'].includes(S.weather.type)) { if (T.season(S.day) !== 'winter' || Math.random() < 0.6) S.snow = Math.max(0, S.snow - 1); }
+    if (S.weather.type === 'blizzard') S.snow = Math.max(S.snow, 2);
     if (T.season(S.day) !== 'winter') S.snow = 0;
     S.meals = 0; S.caffeine = 0; S.laundry++;
     if (T.dow(S.day) === 0) S.sub.week = 0;
@@ -508,7 +512,7 @@
     if (!MUSE[M.key]) return;
     const S = G.S, m = MUSE[M.key];
     if (S.flags['adm_' + M.key] === S.day) return;
-    setTimeout(() => G.run(async () => {
+    setTimeout(() => G.runSoon(async () => {
       const h = hNow(), late = T.dow(S.day) === 4 ? 20 : 17.5;
       if (h < 10 || h > late) { await G.say({ name: 'Guard' }, 'We\'re closed. Ten to five-thirty. Fridays till eight.'); await G.warp(m[3], m[2]); return; }
       const opts = [{ label: 'Suggested admission', right: '$30', id: 30 }];

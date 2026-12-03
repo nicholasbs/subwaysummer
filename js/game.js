@@ -168,6 +168,12 @@
     game.busy++;
     try { await fn(); } catch (e) { console.error(e); } finally { game.busy--; I.flush(); }
   };
+  // like G.run, but waits (up to ~8s) for the game to be idle instead of dropping the script
+  G.runSoon = function (fn, tries) {
+    tries = tries === undefined ? 40 : tries;
+    if (!game.busy && !UI.modal) return G.run(fn);
+    if (tries > 0) setTimeout(() => G.runSoon(fn, tries - 1), 200);
+  };
   G.portraitOf = function (who) {
     if (!who) return null;
     if (who === 'me') return Art.portrait(G.S.look, G.sheetSeason());
@@ -191,7 +197,7 @@
     return c;
   };
   G.money = function (n, why) {
-    const S = G.S; S.money += n;
+    const S = G.S; S.money = Math.round((S.money + n) * 100) / 100;
     if (n > 0) S.stats.earned += n; else S.stats.spent -= n;
     if (n !== 0 && why !== false) UI.toast((n > 0 ? '+' : '−') + G.fmtMoney(Math.abs(n)) + (why ? ' <small>' + why + '</small>' : ''), 'dollar', n < 0 ? '' : '');
     if (G.Audio && n !== 0) G.Audio.sfx(n > 0 ? 'coin' : 'pay');

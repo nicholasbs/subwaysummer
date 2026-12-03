@@ -1,6 +1,6 @@
 module.exports = async (H) => {
   await H.newGame(); await H.adv(10); await H.wait(300);
-  await H.ev(() => { G.S.sub.rides = 2; G.S.day = 1; G.S.t = 560; G.S.quest = 'job'; G.S.flags.metRoomies = 1; G.S.home = 'bushwick'; });
+  await H.ev(() => { G.S.sub.rides = 2; G.S.day = 1; G.S.t = 560; G.S.quest = 'job'; G.S.flags.metRoomies = 1; G.S.home = 'apt_bushwick'; });
   await H.tp('midtown', 'door_shop:copy'); await H.wait(500); await H.advLog(5, 0);
   await H.key('ArrowUp', 400); await H.wait(600); await H.shot('o_copy');
   console.log('panel:', await H.ev(() => document.getElementById('panel').innerText.slice(0, 300).replace(/\n/g, ' | ')));

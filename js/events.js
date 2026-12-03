@@ -267,7 +267,7 @@
     if (f === 'mermaid' && k === 'coney' && h >= 11.5 && h < 17.5) {
       W.crowdMul = 2.2; W.pedSpec = (s) => Object.assign(s, { hair: G.pick(['#ee7fb0', '#2fa7a0', '#8e5bc4', '#f0c43c', '#3d6fd8']), hairStyle: G.pick(['long', 'curly', 'afro']), top: G.pick(['#2fa7a0', '#ee7fb0', '#8e5bc4', '#f0c43c']), summerShorts: true });
       E.musicOverride = 'coney';
-      setTimeout(() => { if (game.map !== M) return; G.run(async () => { await G.narr('The Mermaid Parade. Brass bands, a float shaped like a lobster, a man in a clamshell bikini on stilts. Everybody is covered in glitter. Within thirty seconds, so are you.'); E.moment('mermaid'); }); }, 1500);
+      setTimeout(() => { if (game.map !== M) return; G.runSoon(async () => { await G.narr('The Mermaid Parade. Brass bands, a float shaped like a lobster, a man in a clamshell bikini on stilts. Everybody is covered in glitter. Within thirty seconds, so are you.'); E.moment('mermaid'); }); }, 1500);
     }
     if (f === 'streetfair' && k === 'union' && h >= 10 && h < 19) {
       W.crowdMul = 1.8;
@@ -276,7 +276,7 @@
     }
     if (f === 'halloween' && k === 'union' && h >= 18.5) {
       W.crowdMul = 2; W.noCars = true; W.pedSpec = (s) => (Math.random() < 0.75 ? Object.assign(s, { costume: G.pick(['witch', 'ears', 'witch']) }) : s);
-      setTimeout(() => { if (game.map !== M) return; G.run(async () => { await G.narr('The Village Halloween Parade pours through the square: giant skeleton puppets on poles, a marching band dressed as bees, forty people doing the same zombie dance. A man dressed as a MetroCard says "swipe me" to everyone. Nobody does.'); E.moment('halloween'); }); }, 1500);
+      setTimeout(() => { if (game.map !== M) return; G.runSoon(async () => { await G.narr('The Village Halloween Parade pours through the square: giant skeleton puppets on poles, a marching band dressed as bees, forty people doing the same zombie dance. A man dressed as a MetroCard says "swipe me" to everyone. Nobody does.'); E.moment('halloween'); }); }, 1500);
     }
     if (f === 'marathon' && k === 'uptown' && h >= 8.5 && h < 14.5) {
       W.crowdMul = 1.6; W.pedSpec = (s) => (Math.random() < 0.6 ? Object.assign(s, { summerShorts: true, shorts: true, top: G.pick(['#f0c43c', '#ee8a2e', '#2fa7a0', '#ee7fb0']), hat: null }) : s);
@@ -410,7 +410,7 @@
     hengeDone = false;
     if (M.outdoor && HOOD[M.key] && !S.seen['hood_' + M.key]) { S.seen['hood_' + M.key] = 1; S.cred += 1; UI.banner(M.name, HOOD[M.key]); }
     // first arrival at the apartment
-    if (M.key === 'apt_bushwick' && !S.home) setTimeout(() => G.run(meetRoommates), 600);
+    if (M.key === 'apt_bushwick' && !S.home) setTimeout(() => G.runSoon(meetRoommates), 600);
     if (later.length) { const ids = later.splice(0); setTimeout(() => ids.forEach((id) => E.moment(id)), 1500); }
   });
   let umb = null;
