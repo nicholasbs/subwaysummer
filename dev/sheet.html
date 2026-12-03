@@ -1,0 +1,13 @@
+<!doctype html><html><body style="background:#333;margin:0">
+<script src="../js/util.js"></script><script src="../js/art.js"></script><script src="../js/sprites.js"></script><script src="../js/maps.js"></script><script src="../js/interiors.js"></script>
+<script>
+const q=new URLSearchParams(location.search);
+const env={season:q.get('s')||'summer',snow:0,wet:0};
+const ctx0={market:true,home:'apt_bushwick',garden:{unlocked:true,plots:{}},furniture:{bed:1,lamp:1,poster:1,records:1}, houseplant:{stage:2}};
+(q.get('m')||'penn').split(',').forEach(id=>{ try{
+const M=G.Maps.build(id,env,ctx0);
+const c=document.createElement('canvas');c.width=M.w*16;c.height=M.h*16;c.style.cssText=`image-rendering:pixelated;width:${M.w*16*3}px;margin:4px`;
+const x=c.getContext('2d');x.drawImage(M.base,0,0);x.drawImage(M.over,0,0);
+if(q.get('solid')){for(let j=0;j<M.h;j++)for(let i=0;i<M.w;i++){if(M.solid[j*M.w+i]){x.fillStyle='rgba(255,0,0,.3)';x.fillRect(i*16,j*16,16,16);} if(M.warps[i+','+j]){x.fillStyle='rgba(0,255,0,.6)';x.fillRect(i*16,j*16,16,16);} if(M.objs[i+','+j]){x.fillStyle='rgba(0,0,255,.4)';x.fillRect(i*16+4,j*16+4,8,8);}}}
+document.body.appendChild(c);}catch(e){console.error(id, e.message, e.stack)}});
+</script></body></html>

@@ -1,0 +1,14 @@
+<!doctype html><html><body style="background:#222;margin:0">
+<script src="../js/util.js"></script><script src="../js/art.js"></script><script src="../js/sprites.js"></script><script src="../js/maps.js"></script><script src="../js/interiors.js"></script>
+<script>
+const q=new URLSearchParams(location.search);
+const env={season:q.get('s')||'summer',snow:+(q.get('snow')||0),wet:+(q.get('wet')||0)};
+const ctx0={market:true,home:'apt_bushwick',garden:{unlocked:true,plots:{0:{crop:'tomato',stage:3},1:{crop:'basil',stage:1,watered:1}}},furniture:{}, station:{}};
+const M=G.Maps.build(q.get('m')||'midtown',env,ctx0);
+const sc=+(q.get('z')||2);
+const c=document.createElement('canvas');c.width=M.w*16;c.height=M.h*16;c.style.cssText=`image-rendering:pixelated;width:${M.w*16*sc}px`;
+const x=c.getContext('2d');x.drawImage(M.base,0,0);x.drawImage(M.over,0,0);
+if(q.get('glow')){x.globalCompositeOperation='multiply';x.fillStyle='#5560a8';x.fillRect(0,0,c.width,c.height);x.globalCompositeOperation='lighter';x.drawImage(M.glow,0,0);}
+if(q.get('solid')){x.globalCompositeOperation='source-over';for(let j=0;j<M.h;j++)for(let i=0;i<M.w;i++){if(M.solid[j*M.w+i]){x.fillStyle='rgba(255,0,0,.3)';x.fillRect(i*16,j*16,16,16);} if(M.warps[i+','+j]){x.fillStyle='rgba(0,255,0,.6)';x.fillRect(i*16,j*16,16,16);} if(M.objs[i+','+j]){x.fillStyle='rgba(0,0,255,.4)';x.fillRect(i*16+4,j*16+4,8,8);}}}
+document.body.appendChild(c);
+</script></body></html>

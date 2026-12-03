@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#17141f">
+<title>Transplant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="game">
+  <canvas id="gl"></canvas>
+  <canvas id="fx"></canvas>
+  <div id="touchzone"></div>
+
+  <div id="hud" class="hidden">
+    <div class="hud-row">
+      <div class="chip" id="hud-date"><span id="hud-day">MON</span> <span id="hud-mon">MAY 1</span></div>
+      <div class="chip" id="hud-time"><span id="hud-wx"></span><span id="hud-clock">9:00 AM</span></div>
+      <div class="chip money" id="hud-money">$0</div>
+    </div>
+    <div class="hud-row">
+      <div class="chip energy"><span class="lbl">ENERGY</span><div class="bar"><div id="hud-energy"></div></div></div>
+      <div class="chip" id="hud-loc"></div>
+    </div>
+    <div id="quest" class="hidden"></div>
+    <div id="ride" class="hidden"></div>
+    <div id="board" class="hidden"></div>
+  </div>
+
+  <div id="banner" class="hidden"><div id="banner-t"></div><div id="banner-s"></div></div>
+  <div id="toasts"></div>
+
+  <div id="stick"><div id="knob"></div></div>
+  <div id="btnMenu" class="btn hidden"><span>PHONE</span></div>
+  <div id="btnA" class="btn hidden"><span id="btnA-l">A</span></div>
+  <div id="btnB" class="btn hidden"><span>B</span></div>
+  <div id="hint" class="hidden"></div>
+
+  <div id="dialog" class="hidden">
+    <canvas id="dlg-portrait" width="48" height="48"></canvas>
+    <div id="dlg-body"><div id="dlg-name"></div><div id="dlg-text"></div></div>
+    <div id="dlg-more">▼</div>
+  </div>
+  <div id="choices" class="hidden"></div>
+
+  <div id="panel" class="hidden"><div id="panel-box"><div id="panel-head"><div id="panel-title"></div><div id="panel-x">✕</div></div><div id="panel-tabs"></div><div id="panel-body"></div></div></div>
+
+  <div id="title" class="hidden">
+    <canvas id="title-art" width="160" height="200"></canvas>
+    <div id="title-ui">
+      <div id="title-logo">TRANSPLANT</div>
+      <div id="title-sub">a New York year</div>
+      <div id="title-btns"></div>
+      <div id="title-foot">best with sound · add to home screen for full-screen</div>
+    </div>
+  </div>
+  <div id="fade"></div>
+</div>
+<script src="js/lib/three.min.js"></script>
+<script src="js/util.js"></script>
+<script src="js/art.js"></script>
+<script src="js/sprites.js"></script>
+<script src="js/render.js"></script>
+<script src="js/input.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/maps.js"></script>
+<script src="js/interiors.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/data.js"></script>
+<script src="js/people.js"></script>
+<script src="js/game.js"></script>
+<script src="js/world.js"></script>
+<script src="js/subway.js"></script>
+<script src="js/jobs.js"></script>
+<script src="js/life.js"></script>
+<script src="js/events.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
